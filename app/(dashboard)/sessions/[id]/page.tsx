@@ -6,6 +6,7 @@ import { TopBar } from "@/components/dashboard/TopBar";
 import { ChatComposer } from "@/components/dashboard/ChatComposer";
 import { SessionHeader } from "@/components/dashboard/SessionHeader";
 import { InvestigationPanel } from "@/components/dashboard/InvestigationPanel";
+import { SessionFeedback } from "@/components/dashboard/SessionFeedback";
 import { CaseDisclaimerModal } from "@/components/dashboard/CaseDisclaimerModal";
 
 export const metadata: Metadata = {
@@ -59,6 +60,12 @@ export default async function SessionPage({ params }: SessionPageProps) {
               orderables={session.orderables}
               sessionActive={session.status === "active"}
             />
+            <div className="px-1">
+              <SessionFeedback
+                sessionId={session.id}
+                caseTitle={session.case_title}
+              />
+            </div>
           </div>
         </div>
       </div>
