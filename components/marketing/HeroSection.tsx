@@ -71,21 +71,21 @@ export default function HeroSection() {
                 <p className="text-[15px] font-extrabold tracking-tight text-[#1d3557]">
                   Helt gratis
                 </p>
-                <p className="text-[12px] text-[#94A3B8]">under beta</p>
+                <p className="text-[12px] text-[#64748B]">under beta</p>
               </div>
               <div className="w-px h-10 bg-zinc-200" />
               <div>
                 <p className="text-[15px] font-extrabold tracking-tight text-[#1d3557]">
                   AI-patienter
                 </p>
-                <p className="text-[12px] text-[#94A3B8]">realistiska fall</p>
+                <p className="text-[12px] text-[#64748B]">realistiska fall</p>
               </div>
               <div className="w-px h-10 bg-zinc-200" />
               <div>
                 <p className="text-[15px] font-extrabold tracking-tight text-[#1d3557]">
                   OSCE-feedback
                 </p>
-                <p className="text-[12px] text-[#94A3B8]">på varje beslut</p>
+                <p className="text-[12px] text-[#64748B]">på varje beslut</p>
               </div>
             </div>
           </div>
@@ -104,6 +104,7 @@ function ChatMockup() {
   return (
     <div
       className="relative w-full ml-auto"
+      aria-hidden="true"
     >
       <div
         className="absolute -inset-16 bg-[radial-gradient(circle,rgba(69,123,157,0.07)_0%,rgba(168,218,220,0.09)_40%,transparent_70%)] rounded-[2rem]"

@@ -132,6 +132,7 @@ export default function Navbar({ isSignedIn = false }: { isSignedIn?: boolean })
         <nav
           ref={navRef}
           id="mainNav"
+          aria-label="Huvudmeny"
           className="mx-auto flex items-center justify-between max-w-[1400px] w-full rounded-xl px-4 md:px-8 lg:px-16 py-3 border border-transparent bg-transparent shadow-none"
         >
           <a
@@ -239,6 +240,7 @@ export default function Navbar({ isSignedIn = false }: { isSignedIn?: boolean })
         aria-modal="true"
         aria-label="Mobilmeny"
         aria-hidden={!menuOpen}
+        inert={!menuOpen}
         className={`fixed inset-0 z-30 bg-white/[0.97] flex items-center justify-center transition-opacity duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]${menuOpen ? " opacity-100" : " opacity-0 pointer-events-none"}`}
       >
         <nav

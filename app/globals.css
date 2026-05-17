@@ -513,6 +513,14 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+
+  /* Scroll-reveal content is opacity:0 until JS adds .revealed. For
+     reduced-motion users, show it unconditionally so visibility never
+     depends on the scroll animation/observer. */
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
 /* ── Utility classes for inline styles ── */
