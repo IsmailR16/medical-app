@@ -47,7 +47,7 @@ function normalizeWhitespace(s: string): string {
 // still be bounded so a single account can't rack up unbounded OpenAI cost
 // (scripted create→submit→eval loops). 30/day is generous for real study use
 // (a heavy day is ~5-10 cases) while capping worst-case abuse at ~$1.20/day.
-const DAILY_EVAL_CAP = 30;
+const DAILY_EVAL_CAP = 10; // changed to 10
 
 /** UTC day key for the per-user daily eval counter, e.g. "eval-2026-05-15". */
 function dailyEvalPeriod(): string {
