@@ -19,9 +19,17 @@ import {
 interface DeleteSessionButtonProps {
   sessionId: string;
   caseTitle: string;
+  /** Called after a successful delete so a paginated client list can drop the
+   *  row from its local state immediately (router.refresh() only re-renders
+   *  server components, not this client list's useState-held array). */
+  onDeleted?: (sessionId: string) => void;
 }
 
-export function DeleteSessionButton({ sessionId, caseTitle }: DeleteSessionButtonProps) {
+export function DeleteSessionButton({
+  sessionId,
+  caseTitle,
+  onDeleted,
+}: DeleteSessionButtonProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -39,6 +47,9 @@ export function DeleteSessionButton({ sessionId, caseTitle }: DeleteSessionButto
         throw new Error(body?.error ?? "Kunde inte radera sessionen.");
       }
       toast.success("Sessionen har raderats.", { id: toastId });
+      // Drop the row from the client list immediately; refresh() only updates
+      // the server-rendered stats cards, not this list's local state.
+      onDeleted?.(sessionId);
       setOpen(false);
       router.refresh();
     } catch (err) {

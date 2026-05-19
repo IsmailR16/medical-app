@@ -121,7 +121,13 @@ export function SessionsList({ initialSessions, initialNextCursor }: SessionsLis
                   {s.status === "evaluated" ? "Visa" : "Fortsätt"}
                   <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                 </Link>
-                <DeleteSessionButton sessionId={s.id} caseTitle={s.case_title} />
+                <DeleteSessionButton
+                  sessionId={s.id}
+                  caseTitle={s.case_title}
+                  onDeleted={(id) =>
+                    setSessions((prev) => prev.filter((sess) => sess.id !== id))
+                  }
+                />
               </div>
             </div>
           ))}
