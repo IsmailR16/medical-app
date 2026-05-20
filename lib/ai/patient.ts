@@ -268,10 +268,10 @@ export async function generatePatientResponse(
   ];
 
   const completion = await openai.chat.completions.create({
-    model: "gpt-4o-mini",
+    model: "gpt-4.1-mini",
     messages,
     max_tokens: 500,
-    temperature: 0.7,
+    temperature: 0.6,
   });
 
   return (
