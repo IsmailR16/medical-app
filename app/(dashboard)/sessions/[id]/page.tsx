@@ -54,19 +54,23 @@ export default async function SessionPage({ params }: SessionPageProps) {
           </div>
 
           {/* Investigation Panel */}
-          <div className="space-y-4">
+          <div>
             <InvestigationPanel
               sessionId={session.id}
               orderables={session.orderables}
               sessionActive={session.status === "active"}
             />
-            <div className="px-1">
-              <SessionFeedback
-                sessionId={session.id}
-                caseTitle={session.case_title}
-              />
-            </div>
           </div>
+        </div>
+
+        {/* Feedback link placed outside the sticky right column. Inside the
+            column it would visually overlap the sticky InvestigationPanel on
+            scroll/zoom (sibling-under-sticky stacking, not a bug in the link). */}
+        <div className="mt-6 flex justify-end px-1">
+          <SessionFeedback
+            sessionId={session.id}
+            caseTitle={session.case_title}
+          />
         </div>
       </div>
     </>
