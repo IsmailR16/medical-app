@@ -334,10 +334,10 @@ export interface StudentSubmission {
 
 /** Map a 0-1 total score to one of the 5 OSCE grade bands. */
 export function scoreToGrade(total: number): Grade {
-  if (total >= 0.85) return "Excellent";
-  if (total >= 0.70) return "Good Pass";
-  if (total >= 0.60) return "Clear Pass";
-  if (total >= 0.50) return "Borderline";
+  if (total >= 0.70) return "Excellent";
+  if (total >= 0.60) return "Good Pass";
+  if (total >= 0.50) return "Clear Pass";
+  if (total >= 0.30) return "Borderline";
   return "Clear Fail";
 }
 
