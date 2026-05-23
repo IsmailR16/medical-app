@@ -17,6 +17,43 @@
 import { NextResponse } from "next/server";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { createServiceRoleClient } from "@/lib/supabase/server";
+import { sanitizeUniversity, sanitizeStudyTerm } from "@/lib/study-options";
+
+/**
+ * PATCH /api/users/me
+ * Update editable profile fields (currently study info). Values are
+ * whitelisted server-side; anything not in the allowed lists → null.
+ */
+export async function PATCH(request: Request) {
+  const { userId } = await auth();
+  if (!userId) {
+    return NextResponse.json({ error: "Ej autentiserad." }, { status: 401 });
+  }
+
+  let body: { university?: unknown; study_term?: unknown };
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Ogiltig request." }, { status: 400 });
+  }
+
+  const sb = createServiceRoleClient();
+  const { error } = await sb
+    .from("users")
+    .update({
+      university: sanitizeUniversity(body.university),
+      study_term: sanitizeStudyTerm(body.study_term),
+      updated_at: new Date().toISOString(),
+    })
+    .eq("user_id", userId);
+
+  if (error) {
+    console.error("Failed to update study info:", error);
+    return NextResponse.json({ error: "Kunde inte spara." }, { status: 500 });
+  }
+
+  return NextResponse.json({ ok: true });
+}
 
 export async function DELETE() {
   const { userId } = await auth();

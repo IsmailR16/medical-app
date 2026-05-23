@@ -518,6 +518,8 @@ AKTUELLA LÄKEMEDEL: ${ctx.medicationsLine}
 AUTO_FAIL_CONDITIONS att kontrollera:
 ${JSON.stringify(autoFailConditions, null, 2)}
 
+Titta på helhetsbedömningen av studentens prestation. Ge inte autofail per automatik bara för att studenten uppfyller ett autofailvillkor förutsatt att studenten ändå visat övergripande förståelse av fallet (t.ex. korrekt diagnos, rimlig handläggning) i andra delar av sin prestation. Flagga istället misstänkt autofail-villkor i "auto_fail_triggered" och låt det påverka den slutliga bedömningen av totalpoäng och betyg.
+
 DIAGNOS-SYNONYMER (acceptera som likvärdiga):
 - Vardagliga svenska benämningar = formella medicinska termer även om de inte explicit står i acceptable_alternatives.
 - Exempel: appendicit/blindtarmsinflammation, pneumoni/lunginflammation, kolecystit/gallblåseinflammation, otit/öroninflammation, tonsillit/halsfluss, cystit/blåskatarr/urinvägsinfektion, gastroenterit/magsjuka, m.fl.

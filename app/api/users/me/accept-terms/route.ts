@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { TERMS_VERSION, PRIVACY_POLICY_VERSION } from "@/lib/legal/versions";
+import { sanitizeUniversity, sanitizeStudyTerm } from "@/lib/study-options";
 
 export async function POST(request: Request) {
   const { userId } = await auth();
@@ -14,6 +15,8 @@ export async function POST(request: Request) {
     acceptPrivacy?: boolean;
     acknowledgeNoRealPatientData?: boolean;
     marketingConsent?: boolean;
+    university?: unknown;
+    study_term?: unknown;
   };
   try {
     body = await request.json();
@@ -33,6 +36,16 @@ export async function POST(request: Request) {
     );
   }
 
+  // Study info is mandatory at onboarding (first entry). Whitelisted server-side.
+  const university = sanitizeUniversity(body.university);
+  const study_term = sanitizeStudyTerm(body.study_term);
+  if (!university || !study_term) {
+    return NextResponse.json(
+      { error: "Du måste ange universitet och termin." },
+      { status: 400 }
+    );
+  }
+
   const sb = createServiceRoleClient();
   const now = new Date().toISOString();
 
@@ -45,6 +58,8 @@ export async function POST(request: Request) {
       privacy_policy_version: PRIVACY_POLICY_VERSION,
       no_real_patient_data_acknowledged_at: now,
       marketing_consent: body.marketingConsent === true,
+      university,
+      study_term,
       updated_at: now,
     })
     .eq("user_id", userId);

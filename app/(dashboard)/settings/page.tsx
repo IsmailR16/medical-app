@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { currentUser } from "@clerk/nextjs/server";
-import { AlertTriangle, Lock, Bell, Globe, Moon } from "lucide-react";
+import { AlertTriangle, Lock, Bell, Globe, Moon, GraduationCap } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Inställningar",
@@ -9,6 +9,7 @@ export const metadata: Metadata = {
 
 import { getOrCreateUser } from "@/lib/auth/user";
 import SettingsActions from "./settings-actions";
+import { StudyInfoForm } from "@/components/dashboard/StudyInfoForm";
 import { TopBar } from "@/components/dashboard/TopBar";
 import { FadeUp } from "@/components/dashboard/MotionWrappers";
 
@@ -120,6 +121,27 @@ export default async function SettingsPage() {
               </p>
               <SettingsActions />
             </div>
+          </div>
+        </FadeUp>
+
+        {/* Study info */}
+        <FadeUp delay={0.16} className="bg-white rounded-2xl border border-[#1d3557]/[0.06] shadow-[0_2px_8px_-4px_rgba(29,53,87,0.06)] mb-6">
+          <div className="px-6 py-5 border-b border-[#1d3557]/[0.04] flex items-center gap-2.5">
+            <GraduationCap className="w-[18px] h-[18px] text-[#457b9d]" strokeWidth={1.5} />
+            <div>
+              <h2 className="text-lg font-bold text-[#1d3557] tracking-tight">
+                Studieinformation
+              </h2>
+              <p className="text-[13px] text-[#94A3B8] mt-0.5">
+                Hjälper oss förstå vilka som använder Diagnostika (valfritt)
+              </p>
+            </div>
+          </div>
+          <div className="px-6 py-6">
+            <StudyInfoForm
+              initialUniversity={appUser?.university ?? ""}
+              initialTerm={appUser?.study_term ?? ""}
+            />
           </div>
         </FadeUp>
 

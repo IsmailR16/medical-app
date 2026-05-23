@@ -23,6 +23,9 @@ export interface AppUser {
   privacy_policy_version: string | null;
   no_real_patient_data_acknowledged_at: string | null;
   marketing_consent: boolean;
+  // Study info (optional profile data — beta segmentation)
+  university: string | null;
+  study_term: string | null;
   // Login tracking (for inactivity-based deletion)
   last_login_at: string | null;
   created_at: string;

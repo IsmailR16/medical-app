@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { AlertTriangle, Loader2 } from "lucide-react";
+import { UNIVERSITIES, STUDY_TERMS } from "@/lib/study-options";
 
 interface AcceptTermsFormProps {
   /** Where to navigate after successful acceptance (defaults to /dashboard).
@@ -19,11 +20,17 @@ export function AcceptTermsForm({ redirectTo = "/dashboard" }: AcceptTermsFormPr
   const [acceptPrivacy, setAcceptPrivacy] = useState(false);
   const [acknowledgeNoRealData, setAcknowledgeNoRealData] = useState(false);
   const [marketingConsent, setMarketingConsent] = useState(false);
+  const [university, setUniversity] = useState("");
+  const [term, setTerm] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const inflightRef = useRef(false);
 
   const allRequiredAccepted =
-    acceptTerms && acceptPrivacy && acknowledgeNoRealData;
+    acceptTerms &&
+    acceptPrivacy &&
+    acknowledgeNoRealData &&
+    !!university &&
+    !!term;
 
   async function onSubmit() {
     if (inflightRef.current || !allRequiredAccepted) return;
@@ -39,6 +46,8 @@ export function AcceptTermsForm({ redirectTo = "/dashboard" }: AcceptTermsFormPr
           acceptPrivacy,
           acknowledgeNoRealPatientData: acknowledgeNoRealData,
           marketingConsent,
+          university: university || null,
+          study_term: term || null,
         }),
       });
       if (!res.ok) {
@@ -136,6 +145,44 @@ export function AcceptTermsForm({ redirectTo = "/dashboard" }: AcceptTermsFormPr
         >
           Jag vill få e-post om nya funktioner och uppdateringar (valfritt).
         </Checkbox>
+      </div>
+
+      {/* Study info (optional) */}
+      <div className="border-t border-[#1d3557]/[0.06] pt-5">
+        <p className="text-[13px] font-semibold text-[#1d3557] mb-3">
+          Studieinformation
+          <span className="text-rose-500 ml-1">*</span>
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <select
+            value={university}
+            onChange={(e) => setUniversity(e.target.value)}
+            disabled={submitting}
+            aria-label="Universitet"
+            className="w-full px-4 py-3 bg-[#F9FAFB] border border-[#1d3557]/[0.06] rounded-xl text-[13px] font-medium text-[#1d3557] focus:outline-none focus:border-[#457b9d]/40 focus:shadow-[0_0_0_3px_rgba(69,123,157,0.08)] transition-all duration-300 appearance-none cursor-pointer disabled:opacity-60"
+          >
+            <option value="">Universitet…</option>
+            {UNIVERSITIES.map((u) => (
+              <option key={u} value={u}>
+                {u}
+              </option>
+            ))}
+          </select>
+          <select
+            value={term}
+            onChange={(e) => setTerm(e.target.value)}
+            disabled={submitting}
+            aria-label="Termin"
+            className="w-full px-4 py-3 bg-[#F9FAFB] border border-[#1d3557]/[0.06] rounded-xl text-[13px] font-medium text-[#1d3557] focus:outline-none focus:border-[#457b9d]/40 focus:shadow-[0_0_0_3px_rgba(69,123,157,0.08)] transition-all duration-300 appearance-none cursor-pointer disabled:opacity-60"
+          >
+            <option value="">Termin…</option>
+            {STUDY_TERMS.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       <button
