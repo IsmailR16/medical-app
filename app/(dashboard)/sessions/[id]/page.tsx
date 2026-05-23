@@ -32,20 +32,25 @@ export default async function SessionPage({ params }: SessionPageProps) {
     <>
       <CaseDisclaimerModal />
       <TopBar title={session.case_title} />
-      <div className="w-full max-w-[1600px] mx-auto p-6 md:p-10">
+      {/* On lg+ the page is locked to the viewport height so the whole chat
+          fits at 100% zoom — only the message history and investigation list
+          scroll internally. Below lg it falls back to normal page scroll. */}
+      <div className="w-full max-w-[1600px] mx-auto p-6 md:p-8 lg:p-6 flex flex-col lg:h-[100dvh] lg:overflow-hidden">
         {/* Header with title, badges, and submit button */}
-        <SessionHeader
-          sessionId={session.id}
-          title={session.case_title}
-          specialty={session.case_specialty}
-          status={session.status}
-          description={session.case_description}
-        />
+        <div className="shrink-0">
+          <SessionHeader
+            sessionId={session.id}
+            title={session.case_title}
+            specialty={session.case_specialty}
+            status={session.status}
+            description={session.case_description}
+          />
+        </div>
 
         {/* 2-column layout: Chat (2/3) + Clinical Data (1/3) */}
-        <div className="grid lg:grid-cols-3 gap-6">
+        <div className="grid lg:grid-cols-3 gap-6 lg:flex-1 lg:min-h-0">
           {/* Chat Area */}
-          <div className="lg:col-span-2 min-w-0">
+          <div className="lg:col-span-2 min-w-0 lg:h-full lg:min-h-0">
             <ChatComposer
               sessionId={session.id}
               initialMessages={messages}
@@ -54,7 +59,7 @@ export default async function SessionPage({ params }: SessionPageProps) {
           </div>
 
           {/* Investigation Panel */}
-          <div>
+          <div className="lg:h-full lg:min-h-0">
             <InvestigationPanel
               sessionId={session.id}
               orderables={session.orderables}
@@ -63,10 +68,9 @@ export default async function SessionPage({ params }: SessionPageProps) {
           </div>
         </div>
 
-        {/* Feedback link placed outside the sticky right column. Inside the
-            column it would visually overlap the sticky InvestigationPanel on
-            scroll/zoom (sibling-under-sticky stacking, not a bug in the link). */}
-        <div className="mt-6 flex justify-end px-1">
+        {/* Feedback link — own shrink-0 row so it stays visible at the bottom
+            without overlapping the (now non-sticky) investigation panel. */}
+        <div className="mt-4 lg:mt-3 flex justify-end px-1 shrink-0">
           <SessionFeedback
             sessionId={session.id}
             caseTitle={session.case_title}
