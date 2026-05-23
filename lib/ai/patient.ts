@@ -518,8 +518,12 @@ AKTUELLA LÄKEMEDEL: ${ctx.medicationsLine}
 AUTO_FAIL_CONDITIONS att kontrollera:
 ${JSON.stringify(autoFailConditions, null, 2)}
 
-Det krävs att studenten missar primärdiagnosen OCH/ELLER gör fler än 2 allvarliga miss i handläggningen (t.ex. inte beställer en livsviktig undersökning, eller inte nämner en kritisk anamnesfaktor) för att ett autofail-villkor ska triggas.
-Titta på helhetsbedömningen av studentens prestation. Ge inte autofail per automatik bara för att studenten uppfyller ett autofailvillkor förutsatt att studenten ändå visat övergripande förståelse av fallet (t.ex. korrekt diagnos, rimlig handläggning) i andra delar av sin prestation. Flagga istället misstänkt autofail-villkor i "auto_fail_triggered" och låt det påverka den slutliga bedömningen av totalpoäng och betyg.
+AUTO-FAIL — MYCKET RESTRIKTIVT (läs noga, detta avgör betyget):
+- KONSEKVENS: att lägga in NÅGOT i "auto_fail_triggered" ger AUTOMATISKT slutbetyget "Clear Fail" oavsett hur många poäng studenten fått. Det är ingen "mjuk flagga" — det underkänner hela fallet. Använd det därför ENDAST när studenten verkligen ska underkännas på patientsäkerhet.
+- Flagga ENDAST när BÅDA dessa gäller samtidigt: (1) ett villkor i AUTO_FAIL_CONDITIONS är OTVETYDIGT uppfyllt och skulle i verkligheten kunna ALLVARLIGT skada patienten, OCH (2) studenten har INTE visat övergripande förståelse för fallet.
+- Om studenten ställt rätt eller nära rätt primärdiagnos OCH gett en i huvudsak rimlig handläggning → flagga INTE, även om ett enskilt villkor tekniskt matchar. Låt då poängen (rubric) avgöra betyget.
+- Ett enstaka missat prov, en glömd anamnesfråga eller en mindre brist är ALDRIG auto-fail i sig — det fångas redan som poängavdrag i rubriken.
+- Vid minsta tvivel: flagga INTE. Lämna "auto_fail_triggered" tom.
 
 DIAGNOS-SYNONYMER (acceptera som likvärdiga):
 - Vardagliga svenska benämningar = formella medicinska termer även om de inte explicit står i acceptable_alternatives.
@@ -703,6 +707,10 @@ export async function generateEvaluation(
         }))
     : [];
 
+  // Patient-safety gate: a non-empty auto_fail_triggered forces Clear Fail
+  // regardless of score (an OSCE "fatal flaw"). The meta prompt is deliberately
+  // calibrated to ONLY flag genuine, confirmed safety failures — never minor
+  // misses — so a strong overall performance is not failed on a technicality.
   const grade: Grade = auto_fail_triggered.length > 0 ? "Clear Fail" : scoreToGrade(total_score);
 
   return {
