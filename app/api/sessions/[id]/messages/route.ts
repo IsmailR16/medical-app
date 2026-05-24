@@ -378,6 +378,7 @@ export async function POST(
         strengths: evaluation.strengths,
         improvements: evaluation.improvements,
         diagnosis_correct: evaluation.diagnosis_correct,
+        unnecessary_orders: evaluation.unnecessary_orders,
       });
 
       // Update session to evaluated

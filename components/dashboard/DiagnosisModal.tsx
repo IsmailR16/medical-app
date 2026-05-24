@@ -14,6 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Info } from "lucide-react";
 
 // Per-field character caps. Sum (+ rendered labels/newlines) must stay under
 // MAX_SUBMISSION_LENGTH (6500) in /api/sessions/[id]/messages so a maxed-out
@@ -132,6 +133,15 @@ export function DiagnosisModal({
         </DialogHeader>
 
         <div className="space-y-4 py-4 flex-1 overflow-y-auto min-h-0 px-1">
+          <div className="flex gap-2.5 rounded-xl border border-[#457b9d]/20 bg-[#457b9d]/[0.06] p-3">
+            <Info className="w-4 h-4 text-[#457b9d] shrink-0 mt-0.5" strokeWidth={1.5} />
+            <p className="text-[12px] text-[#1d3557]/80 leading-relaxed">
+              Tips: informera patienten i chatten om diagnos, plan och
+              säkerhetsnät (när hen ska söka vård igen) <strong>innan</strong> du
+              lämnar in - patientkommunikationen bedöms separat under{" "}
+              <strong>Kommunikation</strong>.
+            </p>
+          </div>
           <div className="space-y-2">
             <Label htmlFor="primary_diagnosis">
               Primär diagnos <span className="text-red-500">*</span>

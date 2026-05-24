@@ -791,6 +791,7 @@ export interface EvaluationDetail {
   summary: string;
   strengths: string[];
   improvements: string[];
+  unnecessary_orders: { label: string; reason: string }[];
   diagnosis_correct: boolean;
   created_at: string;
   case_title: string;
@@ -839,6 +840,7 @@ export const getEvaluationBySession = (sessionId: string, userId: string) =>
         summary: ev.summary,
         strengths: ev.strengths ?? [],
         improvements: ev.improvements ?? [],
+        unnecessary_orders: Array.isArray(ev.unnecessary_orders) ? ev.unnecessary_orders : [],
         diagnosis_correct: ev.diagnosis_correct,
         created_at: ev.created_at,
         case_title: caseRow?.title ?? "Okänt fall",

@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   AlertCircle,
   TrendingUp,
+  FlaskConical,
 } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -174,6 +175,38 @@ export default async function EvaluationPage({ params }: EvaluationPageProps) {
                 <li key={i} className="flex gap-3">
                   <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" strokeWidth={1.5} />
                   <span className="text-[14px] text-[#1d3557]/80">{item}</span>
+                </li>
+              ))}
+            </ul>
+          </FadeUp>
+        )}
+
+        {/* Unnecessary orders (investigation stewardship) */}
+        {ev.unnecessary_orders.length > 0 && (
+          <FadeUp delay={0.42} className="bg-white rounded-2xl border border-[#1d3557]/[0.06] shadow-[0_2px_8px_-4px_rgba(29,53,87,0.06)] p-6">
+            <div className="flex items-center gap-2 mb-4">
+              <div className="w-8 h-8 rounded-xl bg-amber-50 flex items-center justify-center">
+                <FlaskConical className="w-4 h-4 text-amber-600" strokeWidth={1.5} />
+              </div>
+              <h2 className="text-lg font-bold text-[#1d3557] tracking-tight">
+                Onödiga beställningar
+              </h2>
+            </div>
+            <p className="text-[13px] text-[#94A3B8] mb-4">
+              Dessa undersökningar saknade tydlig indikation och sänkte din
+              undersökningspoäng. Att välja rätt prover — och avstå onödiga — är
+              en del av bedömningen.
+            </p>
+            <ul className="space-y-3">
+              {ev.unnecessary_orders.map((o, i) => (
+                <li key={i} className="flex gap-3">
+                  <FlaskConical className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" strokeWidth={1.5} />
+                  <div>
+                    <p className="text-[14px] font-semibold text-[#1d3557]">{o.label}</p>
+                    {o.reason && (
+                      <span className="text-[13px] text-[#1d3557]/70">{o.reason}</span>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>

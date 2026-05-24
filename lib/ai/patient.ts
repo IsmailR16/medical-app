@@ -92,6 +92,7 @@ const META_SCHEMA = {
       "strengths",
       "improvements",
       "diagnosis_correct",
+      "unnecessary_orders",
     ],
     properties: {
       auto_fail_triggered: {
@@ -116,6 +117,18 @@ const META_SCHEMA = {
       summary: { type: "string" },
       strengths: { type: "array", items: { type: "string" } },
       improvements: { type: "array", items: { type: "string" } },
+      unnecessary_orders: {
+        type: "array",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          required: ["label", "reason"],
+          properties: {
+            label: { type: "string" },
+            reason: { type: "string" },
+          },
+        },
+      },
       diagnosis_correct: { type: "boolean" },
     },
   },
@@ -323,6 +336,7 @@ export interface EvaluationResult {
   strengths: string[];
   improvements: string[];
   diagnosis_correct: boolean;
+  unnecessary_orders: { label: string; reason: string }[];
 }
 
 export interface StudentSubmission {
@@ -500,6 +514,7 @@ interface MetaOutput {
   strengths: string[];
   improvements: string[];
   diagnosis_correct: boolean;
+  unnecessary_orders: { label: string; reason: string }[];
 }
 
 async function generateMeta(
@@ -524,6 +539,12 @@ AUTO-FAIL — MYCKET RESTRIKTIVT (läs noga, detta avgör betyget):
 - Om studenten ställt rätt eller nära rätt primärdiagnos OCH gett en i huvudsak rimlig handläggning → flagga INTE, även om ett enskilt villkor tekniskt matchar. Låt då poängen (rubric) avgöra betyget.
 - Ett enstaka missat prov, en glömd anamnesfråga eller en mindre brist är ALDRIG auto-fail i sig — det fångas redan som poängavdrag i rubriken.
 - Vid minsta tvivel: flagga INTE. Lämna "auto_fail_triggered" tom.
+
+ÖVERBESTÄLLNING AV UNDERSÖKNINGAR (unnecessary_orders):
+- Granska BESTÄLLNINGSLISTAN mot korrekt diagnos och presentation. Lista i "unnecessary_orders" de beställningar som var KLART omotiverade / lågutbyte för just detta fall (ingen rimlig klinisk indikation).
+- VAR RESTRIKTIV: en rimlig bred basutredning (vitalparametrar, basal labb och de prover/undersökningar en kompetent läkare rimligen tar för att utesluta relevanta differentialer) är ALDRIG onödig. Flagga bara tydligt indikationslösa beställningar (t.ex. MR hjärna vid okomplicerad fotledsstukning).
+- Vid minsta tvivel om en beställning var rimlig → ta INTE med den. Hellre för få än för många.
+- Format per post: "label" = beställningens namn exakt som det stod i beställningslistan, "reason" = kort varför den var omotiverad i detta fall.
 
 DIAGNOS-SYNONYMER (acceptera som likvärdiga):
 - Vardagliga svenska benämningar = formella medicinska termer även om de inte explicit står i acceptable_alternatives.
@@ -635,6 +656,7 @@ export async function generateEvaluation(
         "Ange en konkret primärdiagnos och handläggningsplan.",
       ],
       diagnosis_correct: false,
+      unnecessary_orders: [],
     };
   }
 
@@ -645,6 +667,22 @@ export async function generateEvaluation(
     Promise.all(areaKeys.map((key) => scoreArea(key, rubric[key], ctx))),
     generateMeta(ctx, autoFailConditions),
   ]);
+
+  // Investigation stewardship: clearly-unnecessary orders reduce ONLY the
+  // undersokningar area (raw score), capped at half. So over-ordering can cost
+  // at most 0.5 × the area's weight of the total — it can never turn a strong
+  // overall performance into a fail, only nudge the investigation competency.
+  const UNNECESSARY_PER_ORDER = 0.1; // andel av undersökningsområdet per onödig beställning
+  const UNNECESSARY_CAP = 0.5; // max halvera området
+  const unnecessary_orders = Array.isArray(metaResult.unnecessary_orders)
+    ? metaResult.unnecessary_orders
+        .filter((o) => o && typeof o.label === "string" && o.label.trim() !== "")
+        .map((o) => ({ label: String(o.label), reason: String(o.reason ?? "") }))
+    : [];
+  const orderPenalty = Math.min(
+    UNNECESSARY_CAP,
+    unnecessary_orders.length * UNNECESSARY_PER_ORDER
+  );
 
   // ---- Combine area results into rubric_scores ----------------------------
   const allowedPoints = (n: unknown): number => {
@@ -678,11 +716,14 @@ export async function generateEvaluation(
     const totalMax = items.reduce((acc, it) => acc + it.max_points, 0);
     const totalPoints = items.reduce((acc, it) => acc + it.points, 0);
     const raw_score = totalMax > 0 ? totalPoints / totalMax : 0;
+    // Over-ordering penalty applies only to the investigation area (capped).
+    const adjusted =
+      key === "undersokningar" ? Math.max(0, raw_score - orderPenalty) : raw_score;
     return {
       area: key,
       weight,
-      raw_score,
-      weighted_score: raw_score * weight,
+      raw_score: adjusted,
+      weighted_score: adjusted * weight,
       items,
     };
   });
@@ -724,5 +765,6 @@ export async function generateEvaluation(
       ? metaResult.improvements.map(String)
       : [],
     diagnosis_correct: Boolean(metaResult.diagnosis_correct),
+    unnecessary_orders,
   };
 }
