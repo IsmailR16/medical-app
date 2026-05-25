@@ -456,6 +456,12 @@ SIGNALKÄLLOR (bedöm UTIFRÅN dessa):
 - "undersokningar" → BESTÄLLNINGSLISTAN
 - "klinisk_resonemang" / "bedomning_och_atgard" → STUDENTENS INLÄMNING
 
+ANAMNES — BEDÖM ETABLERAD INFORMATION, INTE BARA EXPLICITA FRÅGOR (gäller området "anamnes"):
+- Ge poäng om informationen är ETABLERAD i samtalet — antingen genom att studenten aktivt frågade, ELLER genom att patienten berättade det spontant (t.ex. i sin öppningsbeskrivning) och studenten fortsatte samtalet utifrån det.
+- Ge INTE 0 enbart för att studenten inte UPPREPADE en fråga om något patienten redan tydligt uppgett. Att inte robotiskt återfråga redan känd information är gott kliniskt omdöme, inte en brist.
+- Kräv dock fortfarande AKTIV efterfrågan för sådant patienten INTE spontant tagit upp: information som varken efterfrågats eller nämnts i samtalet → 0.
+- Detta gäller faktauppgifter i anamnesen. För "kommunikation" krävs fortfarande att studenten SJÄLV utför handlingen (empati, förklaring, råd) — patienten kan inte göra det åt studenten.
+
 VIKTIGT:
 - Inkludera EXAKT samma items som i rubric-listan ovan, samma text per item.
 - Korta motivationer (1-2 meningar) i "note".

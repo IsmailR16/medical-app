@@ -7,8 +7,8 @@ import toast from "react-hot-toast";
 
 import type { EvaluationListItem } from "@/lib/db/dashboard";
 import {
-  getScoreBadgeStyle,
-  getScoreCircleStyle,
+  getGradeBadgeStyle,
+  getGradeCircleStyle,
 } from "@/lib/ui/scores";
 import { loadMoreEvaluations } from "@/app/(dashboard)/evaluations/actions";
 
@@ -67,7 +67,7 @@ export function EvaluationsList({
               {/* Score Circle */}
               <div className="flex-shrink-0">
                 <div
-                  className={`h-16 w-16 rounded-2xl border-2 flex items-center justify-center ${getScoreCircleStyle(Math.round(ev.total_score * 100))}`}
+                  className={`h-16 w-16 rounded-2xl border-2 flex items-center justify-center ${getGradeCircleStyle(ev.grade)}`}
                 >
                   <span className="text-xl font-extrabold font-mono">
                     {Math.round(ev.total_score * 100)}
@@ -99,7 +99,7 @@ export function EvaluationsList({
                     </div>
                   </div>
                   <span
-                    className={`inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold border whitespace-nowrap ${getScoreBadgeStyle(Math.round(ev.total_score * 100))}`}
+                    className={`inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold border whitespace-nowrap ${getGradeBadgeStyle(ev.grade)}`}
                   >
                     {ev.grade}
                   </span>

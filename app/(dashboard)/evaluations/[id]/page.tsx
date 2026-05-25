@@ -20,10 +20,10 @@ import { TopBar } from "@/components/dashboard/TopBar";
 import { FadeUp, Stagger, StaggerItem } from "@/components/dashboard/MotionWrappers";
 import { EvaluationFeedback } from "@/components/dashboard/EvaluationFeedback";
 import {
-  getScoreBadgeStyle,
   getScoreBarColor,
-  getScoreLabel,
   getScoreTextColor,
+  getGradeBadgeStyle,
+  getGradeTextColor,
 } from "@/lib/ui/scores";
 
 interface EvaluationPageProps {
@@ -88,10 +88,10 @@ export default async function EvaluationPage({ params }: EvaluationPageProps) {
             <p className="text-[11px] font-semibold text-[#94A3B8] uppercase tracking-[0.1em] mb-2">
               Totalpoäng
             </p>
-            <div className={`text-6xl md:text-7xl font-extrabold font-mono mb-3 ${getScoreTextColor(totalPct)}`}>
+            <div className={`text-6xl md:text-7xl font-extrabold font-mono mb-3 ${getGradeTextColor(ev.grade)}`}>
               {totalPct}
             </div>
-            <span className={`inline-flex items-center px-3 py-1 rounded-lg text-[12px] font-semibold border ${getScoreBadgeStyle(totalPct)}`}>
+            <span className={`inline-flex items-center px-3 py-1 rounded-lg text-[12px] font-semibold border ${getGradeBadgeStyle(ev.grade)}`}>
               {ev.grade}
             </span>
             <div className="mt-5 text-[13px] text-[#94A3B8]">

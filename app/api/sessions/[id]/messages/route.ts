@@ -57,7 +57,7 @@ function dailyEvalPeriod(): string {
 // Simple in-memory rate limiter: max 10 messages per user per 60s
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
 const RATE_WINDOW_MS = 60_000;
-const RATE_MAX = 10;
+const RATE_MAX = 100;
 
 function isRateLimited(userId: string): boolean {
   const now = Date.now();
