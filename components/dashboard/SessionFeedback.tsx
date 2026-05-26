@@ -19,7 +19,7 @@ interface SessionFeedbackProps {
 export function SessionFeedback({ sessionId, caseTitle }: SessionFeedbackProps) {
   const [open, setOpen] = useState(false);
 
-  const context = `[Session] ${caseTitle} — session ${sessionId}`;
+  const context = `[Session] ${caseTitle} - session ${sessionId}`;
 
   return (
     <>

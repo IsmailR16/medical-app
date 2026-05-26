@@ -17,7 +17,7 @@ interface EvaluationFeedbackProps {
 export function EvaluationFeedback({ sessionId, caseTitle }: EvaluationFeedbackProps) {
   const [open, setOpen] = useState(false);
 
-  const context = `[Bedömning] ${caseTitle} — session ${sessionId}`;
+  const context = `[Bedömning] ${caseTitle} - session ${sessionId}`;
 
   return (
     <>
@@ -46,7 +46,7 @@ export function EvaluationFeedback({ sessionId, caseTitle }: EvaluationFeedbackP
         context={context}
         placeholder="Vad blev fel i poängsättningen eller feedbacken?"
         title="Återkoppling på bedömningen"
-        description="Tyckte du poängsättningen eller feedbacken blev fel? Beskriv vad — det hjälper oss kalibrera AI-bedömningen."
+        description="Tyckte du poängsättningen eller feedbacken blev fel? Beskriv vad - det hjälper oss kalibrera AI-bedömningen."
       />
     </>
   );
