@@ -45,16 +45,16 @@ function normalizeWhitespace(s: string): string {
 // Hard cap on AI evaluations per user per UTC day. Each evaluation fans out to
 // ~6 OpenAI calls (~$0.02-0.04). "Pro" is unlimited *sessions* but evals must
 // still be bounded so a single account can't rack up unbounded OpenAI cost
-// (scripted create→submit→eval loops). 30/day is generous for real study use
-// (a heavy day is ~5-10 cases) while capping worst-case abuse at ~$1.20/day.
-const DAILY_EVAL_CAP = 10; // changed to 10
+// (scripted create→submit→eval loops). 10/day comfortably covers real study use
+// (a heavy day is ~5-10 cases) while capping worst-case abuse at ~$0.40/day.
+const DAILY_EVAL_CAP = 10;
 
 /** UTC day key for the per-user daily eval counter, e.g. "eval-2026-05-15". */
 function dailyEvalPeriod(): string {
   return `eval-${new Date().toISOString().slice(0, 10)}`;
 }
 
-// Simple in-memory rate limiter: max 10 messages per user per 60s
+// Simple in-memory rate limiter: max 100 messages per user per 60s
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX = 100;

@@ -17,8 +17,8 @@ import {
 import { Info } from "lucide-react";
 
 // Per-field character caps. Sum (+ rendered labels/newlines) must stay under
-// MAX_SUBMISSION_LENGTH (6500) in /api/sessions/[id]/messages so a maxed-out
-// form is never rejected server-side.
+// MAX_SUBMISSION_LENGTH (3000) in /api/sessions/[id]/messages so a maxed-out
+// form is never rejected server-side. (150+300+1000+1000 + labels ≈ 2600.)
 const MAX_DIAGNOSIS = 150;
 const MAX_DIFFERENTIALS = 300;
 const MAX_TREATMENT = 1000;
