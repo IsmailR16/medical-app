@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Pencil } from "lucide-react";
+import { ArrowLeft, Pencil, MessagesSquare } from "lucide-react";
 import { getAdminEvaluation } from "@/lib/db/admin";
 import { EvaluationOverrideForm } from "@/components/admin/EvaluationOverrideForm";
 import { fmtDateTime } from "@/components/admin/ui";
@@ -37,9 +37,19 @@ export default async function AdminEvaluationEditPage({ params }: PageProps) {
           {ev.grade}
         </span>
       </div>
-      <p className="text-[13px] text-[#94A3B8] mb-5">
+      <p className="text-[13px] text-[#94A3B8] mb-3">
         {ev.user_email} · {ev.case_specialty} · {fmtDateTime(ev.created_at)}
       </p>
+
+      <div className="mb-5">
+        <Link
+          href={`/admin/sessions/${ev.session_id}`}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-semibold bg-[#457b9d]/[0.08] border border-[#457b9d]/20 text-[#457b9d] hover:bg-[#457b9d]/[0.14] transition-all"
+        >
+          <MessagesSquare className="w-3.5 h-3.5" strokeWidth={1.5} />
+          Se hela sessionen (chatt + prover)
+        </Link>
+      </div>
 
       {/* Audit banner */}
       {ev.edited_at && (

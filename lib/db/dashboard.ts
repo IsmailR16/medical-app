@@ -250,34 +250,16 @@ export interface MessageRow {
   created_at: string;
 }
 
-export async function getSessionWithMessages(
-  sessionId: string,
-  userId: string
-): Promise<{ session: SessionDetail; messages: MessageRow[] } | null> {
-  const sb = createServiceRoleClient();
-
-  const { data: session } = await sb
-    .from("sessions")
-    .select("*")
-    .eq("id", sessionId)
-    .eq("user_id", userId)
-    .single();
-
-  if (!session) return null;
-
-  const { data: caseRow } = await sb
-    .from("cases")
-    .select("title, description, specialty, clinical_setting, simulation")
-    .eq("id", session.case_id)
-    .single();
-
-  const { data: messages } = await sb
-    .from("messages")
-    .select("id, role, content, clinical_data_type, created_at")
-    .eq("session_id", sessionId)
-    .order("created_at", { ascending: true });
-
-  // Build orderable items from simulation.clinical_data JSONB
+/**
+ * Build the orderable clinical-data items for a session from the case's
+ * simulation.clinical_data + the session's revealed_items. Shared by the
+ * student session page (getSessionWithMessages) and the admin session viewer
+ * so both resolve labels / values / reference ranges identically.
+ */
+export function buildOrderables(
+  simulation: unknown,
+  revealedItems: string[]
+): OrderableItem[] {
   function prettify(k: string): string {
     const s = k.replace(/_/g, " ");
     return s.length === 0 ? s : s[0].toUpperCase() + s.slice(1);
@@ -293,7 +275,7 @@ export async function getSessionWithMessages(
       }));
   }
 
-  const sim = (caseRow?.simulation ?? {}) as {
+  const sim = (simulation ?? {}) as {
     clinical_data?: {
       vitals?: Record<string, unknown>;
       lab_results?: Record<string, unknown>;
@@ -302,7 +284,6 @@ export async function getSessionWithMessages(
     };
   };
   const cd = sim.clinical_data ?? {};
-  const revealedItems = (session.revealed_items as string[] | null) ?? [];
   const revealedSet = new Set(revealedItems);
 
   const orderables: OrderableItem[] = [];
@@ -385,6 +366,39 @@ export async function getSessionWithMessages(
       value: revealed ? (typeof v === "object" ? JSON.stringify(v) : String(v)) : undefined,
     });
   }
+
+  return orderables;
+}
+
+export async function getSessionWithMessages(
+  sessionId: string,
+  userId: string
+): Promise<{ session: SessionDetail; messages: MessageRow[] } | null> {
+  const sb = createServiceRoleClient();
+
+  const { data: session } = await sb
+    .from("sessions")
+    .select("*")
+    .eq("id", sessionId)
+    .eq("user_id", userId)
+    .single();
+
+  if (!session) return null;
+
+  const { data: caseRow } = await sb
+    .from("cases")
+    .select("title, description, specialty, clinical_setting, simulation")
+    .eq("id", session.case_id)
+    .single();
+
+  const { data: messages } = await sb
+    .from("messages")
+    .select("id, role, content, clinical_data_type, created_at")
+    .eq("session_id", sessionId)
+    .order("created_at", { ascending: true });
+
+  const revealedItems = (session.revealed_items as string[] | null) ?? [];
+  const orderables = buildOrderables(caseRow?.simulation, revealedItems);
 
   return {
     session: {

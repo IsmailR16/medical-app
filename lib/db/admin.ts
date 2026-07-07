@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createServiceRoleClient } from "@/lib/supabase/server";
+import { buildOrderables, type OrderableItem } from "@/lib/db/dashboard";
 import type { Grade } from "@/lib/ai/patient";
 
 /**
@@ -272,6 +273,92 @@ export async function getAdminSessions(limit = 50): Promise<AdminSessionRow[]> {
     started_at: s.started_at as string,
     submitted_at: (s.submitted_at as string) ?? null,
   }));
+}
+
+/* ------------------------------------------------------------------ */
+/*  Full session detail (transcript + ordered tests + submission)      */
+/* ------------------------------------------------------------------ */
+
+export interface AdminSessionMessage {
+  id: string;
+  role: "user" | "assistant" | "system";
+  content: string;
+  created_at: string;
+}
+
+export interface AdminSessionDetail {
+  id: string;
+  user_id: string;
+  user_email: string;
+  case_id: string;
+  case_title: string;
+  case_specialty: string;
+  case_clinical_setting: string;
+  hidden_diagnosis: string;
+  status: string;
+  started_at: string;
+  submitted_at: string | null;
+  evaluated_at: string | null;
+  primary_diagnosis: string | null;
+  differential_diagnoses: string[] | null;
+  treatment_plan: string | null;
+  reasoning: string | null;
+  /** Only the investigations the student actually ordered (revealed), with values. */
+  ordered_items: OrderableItem[];
+  messages: AdminSessionMessage[];
+  /** Evaluation id if the session was graded — for the "justera bedömning" link. */
+  evaluation_id: string | null;
+}
+
+export async function getAdminSessionDetail(
+  sessionId: string
+): Promise<AdminSessionDetail | null> {
+  const sb = createServiceRoleClient();
+
+  const { data: session } = await sb.from("sessions").select("*").eq("id", sessionId).single();
+  if (!session) return null;
+
+  const [{ data: caseRow }, { data: messages }, userMap, { data: ev }] = await Promise.all([
+    sb
+      .from("cases")
+      .select("title, specialty, clinical_setting, simulation, evaluation")
+      .eq("id", session.case_id)
+      .single(),
+    sb
+      .from("messages")
+      .select("id, role, content, created_at")
+      .eq("session_id", sessionId)
+      .order("created_at", { ascending: true }),
+    emailMap(sb, [session.user_id as string]),
+    sb.from("evaluations").select("id").eq("session_id", sessionId).maybeSingle(),
+  ]);
+
+  const revealedItems = (session.revealed_items as string[] | null) ?? [];
+  const ordered_items = buildOrderables(caseRow?.simulation, revealedItems).filter((o) => o.revealed);
+  const hiddenDx =
+    (caseRow?.evaluation as { hidden_diagnosis?: string } | null)?.hidden_diagnosis ?? "";
+
+  return {
+    id: session.id,
+    user_id: session.user_id,
+    user_email: userMap.get(session.user_id as string) ?? "(okänd)",
+    case_id: session.case_id,
+    case_title: caseRow?.title ?? "Okänt fall",
+    case_specialty: caseRow?.specialty ?? "",
+    case_clinical_setting: caseRow?.clinical_setting ?? "",
+    hidden_diagnosis: hiddenDx,
+    status: session.status,
+    started_at: session.started_at,
+    submitted_at: session.submitted_at ?? null,
+    evaluated_at: session.evaluated_at ?? null,
+    primary_diagnosis: session.primary_diagnosis ?? null,
+    differential_diagnoses: session.differential_diagnoses ?? null,
+    treatment_plan: session.treatment_plan ?? null,
+    reasoning: session.reasoning ?? null,
+    ordered_items,
+    messages: (messages as AdminSessionMessage[]) ?? [],
+    evaluation_id: ev?.id ?? null,
+  };
 }
 
 /* ------------------------------------------------------------------ */

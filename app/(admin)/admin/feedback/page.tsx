@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getAdminFeedback, type FeedbackStatus } from "@/lib/db/admin";
 import { AdminHeader, Panel, fmtDateTime } from "@/components/admin/ui";
 import { FeedbackStatusControl } from "@/components/admin/FeedbackStatusControl";
-import { FileText, ClipboardCheck, ExternalLink } from "lucide-react";
+import { FileText, ClipboardCheck, ExternalLink, MessagesSquare } from "lucide-react";
 
 export const metadata: Metadata = { title: "Feedback" };
 export const dynamic = "force-dynamic";
@@ -82,8 +82,17 @@ export default async function AdminFeedbackPage({ searchParams }: PageProps) {
               </p>
 
               {/* Jump links — the feedback→fix loop */}
-              {(f.case_id || f.evaluation_id || f.url) && (
+              {(f.session_id || f.case_id || f.evaluation_id || f.url) && (
                 <div className="flex flex-wrap items-center gap-2 mt-3">
+                  {f.session_id && (
+                    <Link
+                      href={`/admin/sessions/${f.session_id}`}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#457b9d]/[0.08] border border-[#457b9d]/20 text-[#457b9d] hover:bg-[#457b9d]/[0.14] transition-all"
+                    >
+                      <MessagesSquare className="w-3.5 h-3.5" strokeWidth={1.5} />
+                      Öppna sessionen
+                    </Link>
+                  )}
                   {f.case_id && (
                     <Link
                       href={`/admin/cases/${f.case_id}`}
