@@ -30,7 +30,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Ej autentiserad." }, { status: 401 });
   }
 
-  let body: { category?: string; message?: string; url?: string };
+  let body: { category?: string; message?: string; url?: string; sessionId?: string };
   try {
     body = await request.json();
   } catch {
@@ -62,6 +62,40 @@ export async function POST(request: Request) {
     .select("email, full_name, plan")
     .eq("user_id", userId)
     .single();
+
+  // Link feedback to a session/case when it was submitted from one. case_id is
+  // derived server-side from the session (the client only knows the sessionId),
+  // and we only keep sessionId if the session actually belongs to this user.
+  let sessionId: string | null =
+    typeof body.sessionId === "string" && body.sessionId ? body.sessionId : null;
+  let caseId: string | null = null;
+  if (sessionId) {
+    const { data: sess } = await sb
+      .from("sessions")
+      .select("case_id")
+      .eq("id", sessionId)
+      .eq("user_id", userId)
+      .single();
+    if (sess) {
+      caseId = (sess.case_id as string) ?? null;
+    } else {
+      sessionId = null; // not the reporter's session — don't link it
+    }
+  }
+
+  // Persist to DB (best-effort — a DB failure must not block the feedback email,
+  // which is the historical delivery path). This is what the admin triage view reads.
+  const { error: insertError } = await sb.from("feedback").insert({
+    user_id: userId,
+    category,
+    message,
+    url: body.url ? String(body.url).slice(0, 500) : null,
+    session_id: sessionId,
+    case_id: caseId,
+  });
+  if (insertError) {
+    console.error("Failed to persist feedback:", insertError);
+  }
 
   const resendKey = process.env.RESEND_API_KEY;
   const fromAddress =

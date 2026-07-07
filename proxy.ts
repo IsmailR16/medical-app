@@ -1,9 +1,17 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from 'next/server';
+import { isAdminUserId } from "@/lib/auth/admin";
 
 const isSignInOrUpRoute = createRouteMatcher([
     "/sign-in(.*)",
     "/sign-up(.*)",
+]);
+
+// Admin-only routes. Require auth AND membership in the ADMIN_USER_IDS
+// allowlist. Checked before the generic protected-route logic below.
+const isAdminRoute = createRouteMatcher([
+    "/admin(.*)",
+    "/api/admin(.*)",
 ]);
 
 const isProtectedRoute = createRouteMatcher([
@@ -36,6 +44,20 @@ function middleware(req: NextRequest) {
         return NextResponse.next();
       }
 
+      // Admin routes — require auth AND allowlist membership.
+      // Non-admins are sent to /dashboard (don't reveal the area exists);
+      // signed-out users to /sign-in.
+      if (isAdminRoute(req)) {
+        const userAuth = await auth();
+        if (!userAuth.userId) {
+          return NextResponse.redirect(new URL("/sign-in", origin));
+        }
+        if (!isAdminUserId(userAuth.userId)) {
+          return NextResponse.redirect(new URL("/dashboard", origin));
+        }
+        return NextResponse.next();
+      }
+
       // Protected routes — require auth
       if (isProtectedRoute(req)) {
         const userAuth = await auth();
@@ -55,6 +77,8 @@ export const config = {
     // Only run middleware on auth pages and protected routes
     "/sign-in/:path*",
     "/sign-up/:path*",
+    "/admin/:path*",
+    "/api/admin/:path*",
     "/dashboard/:path*",
     "/cases/:path*",
     "/sessions/:path*",

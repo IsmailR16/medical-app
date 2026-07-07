@@ -44,6 +44,7 @@ export function EvaluationFeedback({ sessionId, caseTitle }: EvaluationFeedbackP
         onClose={() => setOpen(false)}
         initialCategory="bug"
         context={context}
+        sessionId={sessionId}
         placeholder="Vad blev fel i poängsättningen eller feedbacken?"
         title="Återkoppling på bedömningen"
         description="Tyckte du poängsättningen eller feedbacken blev fel? Beskriv vad - det hjälper oss kalibrera AI-bedömningen."

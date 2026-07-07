@@ -29,6 +29,12 @@ interface FeedbackModalProps {
    * email without exposing internal ids or letting the user delete them.
    */
   context?: string;
+  /**
+   * Session this feedback is about (when opened from a session/evaluation).
+   * Sent as a structured field so it's queryable in the admin triage view;
+   * case_id is derived from it server-side.
+   */
+  sessionId?: string;
   /** Placeholder for the (empty) message textarea. */
   placeholder?: string;
   title?: string;
@@ -45,6 +51,7 @@ export function FeedbackModal({
   onClose,
   initialCategory = "suggestion",
   context,
+  sessionId,
   placeholder = "Beskriv så detaljerat du vill...",
   title = "Skicka återkoppling",
   description = "Vi läser allt. Berätta vad som funkar, vad som inte funkar eller vad du saknar.",
@@ -96,7 +103,7 @@ export function FeedbackModal({
       const res = await fetch("/api/feedback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ category, message: payloadMessage, url: pathname }),
+        body: JSON.stringify({ category, message: payloadMessage, url: pathname, sessionId }),
       });
       if (!res.ok) {
         const body = await res.json().catch(() => null);

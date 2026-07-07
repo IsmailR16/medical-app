@@ -35,6 +35,7 @@ export function SessionFeedback({ sessionId, caseTitle }: SessionFeedbackProps) 
         open={open}
         onClose={() => setOpen(false)}
         context={context}
+        sessionId={sessionId}
         placeholder="Vad fungerade bra eller dåligt i det här caset? Var patienten realistisk?"
         title="Återkoppling på caset"
         description="Berätta vad som funkade, vad som kändes orealistiskt eller vad du saknade i det här caset."

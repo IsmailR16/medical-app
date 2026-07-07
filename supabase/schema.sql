@@ -264,6 +264,14 @@ create table public.evaluations (
   -- Was the primary diagnosis correct?
   diagnosis_correct boolean not null,
 
+  -- Admin override audit trail (migration 011). All null on an untouched,
+  -- AI-only evaluation. original_snapshot holds the pre-edit AI assessment so
+  -- it's never lost when an admin corrects a grade based on user feedback.
+  original_snapshot jsonb null,
+  edited_by text null,                                 -- Clerk user_id of the admin
+  edited_at timestamptz null,
+  admin_note text null,
+
   created_at timestamptz not null default now(),
 
   constraint evaluations_pkey primary key (id),
@@ -305,6 +313,42 @@ create table public.usage (
 
 -- idx_usage_user_period not needed — the unique constraint already creates an implicit index.
 
+-- 9. FEEDBACK
+-- User-submitted feedback (migration 010). Persisted in addition to the email
+-- notification, so the admin dashboard can triage it and jump from a complaint
+-- to the case/evaluation it references. session_id/case_id optional (set when
+-- submitted from a session/evaluation page; case_id derived from the session).
+-- -----------------------------------------------------------------------------
+create table public.feedback (
+  id uuid not null default gen_random_uuid(),
+  user_id text not null,
+  category text not null default 'other',
+  message text not null,
+  url text null,
+  session_id uuid null,
+  case_id uuid null,
+  status text not null default 'new',                  -- new | in_progress | resolved
+  admin_notes text null,
+
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+
+  constraint feedback_pkey primary key (id),
+  constraint feedback_user_fkey foreign key (user_id)
+    references public.users (user_id) on delete cascade,
+  constraint feedback_session_fkey foreign key (session_id)
+    references public.sessions (id) on delete set null,
+  constraint feedback_case_fkey foreign key (case_id)
+    references public.cases (id) on delete set null,
+  constraint feedback_category_check check (category in ('bug', 'suggestion', 'question', 'other')),
+  constraint feedback_status_check check (status in ('new', 'in_progress', 'resolved'))
+);
+
+create index idx_feedback_status on public.feedback (status);
+create index idx_feedback_created on public.feedback (created_at desc);
+create index idx_feedback_user on public.feedback (user_id);
+create index idx_feedback_case on public.feedback (case_id) where case_id is not null;
+
 -- =============================================================================
 -- Row-Level Security (RLS) policies
 -- =============================================================================
@@ -317,6 +361,9 @@ alter table public.sessions enable row level security;
 alter table public.messages enable row level security;
 alter table public.evaluations enable row level security;
 alter table public.usage enable row level security;
+-- feedback: RLS on, no policies — only the service-role client (feedback route
+-- + admin dashboard) touches it. Users never read their feedback back.
+alter table public.feedback enable row level security;
 
 -- Users can read their own row
 create policy "Users can read own row"
