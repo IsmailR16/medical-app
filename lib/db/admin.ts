@@ -226,15 +226,95 @@ export interface AdminUserRow {
   created_at: string;
 }
 
-export async function getAdminUsers(limit = 100): Promise<AdminUserRow[]> {
+export type ActiveWithin = "today" | "7d" | "30d" | "inactive30d";
+export type RegisteredWithin = "today" | "7d" | "30d";
+export type UsersSort = "registered_desc" | "registered_asc" | "active_desc" | "name_asc";
+
+export interface AdminUserFilters {
+  q?: string; // free-text over name + email
+  university?: string;
+  studyTerm?: string;
+  plan?: string;
+  activeWithin?: ActiveWithin;
+  registeredWithin?: RegisteredWithin;
+  sort?: UsersSort;
+}
+
+/** Strip characters that would break PostgREST's `.or()` filter grammar. */
+function sanitizeSearch(q: string): string {
+  return q.replace(/[,()*%\\]/g, "").trim().slice(0, 80);
+}
+
+export async function getAdminUsers(
+  filters: AdminUserFilters = {},
+  limit = 200
+): Promise<AdminUserRow[]> {
   const sb = createServiceRoleClient();
-  const { data } = await sb
+
+  let query = sb
     .from("users")
     .select(
       "user_id, email, full_name, plan, subscription_status, university, study_term, last_login_at, created_at"
-    )
-    .order("created_at", { ascending: false })
-    .limit(limit);
+    );
+
+  // Free-text search over name OR email
+  const q = filters.q ? sanitizeSearch(filters.q) : "";
+  if (q) {
+    query = query.or(`full_name.ilike.*${q}*,email.ilike.*${q}*`);
+  }
+
+  if (filters.university) query = query.eq("university", filters.university);
+  if (filters.studyTerm) query = query.eq("study_term", filters.studyTerm);
+  if (filters.plan) query = query.eq("plan", filters.plan);
+
+  // Last-active window
+  switch (filters.activeWithin) {
+    case "today":
+      query = query.gte("last_login_at", startOfUtcDay());
+      break;
+    case "7d":
+      query = query.gte("last_login_at", daysAgoUtc(7));
+      break;
+    case "30d":
+      query = query.gte("last_login_at", daysAgoUtc(30));
+      break;
+    case "inactive30d":
+      // Note: users who never logged in (last_login_at null) are excluded here.
+      query = query.lt("last_login_at", daysAgoUtc(30));
+      break;
+  }
+
+  // Registration window
+  switch (filters.registeredWithin) {
+    case "today":
+      query = query.gte("created_at", startOfUtcDay());
+      break;
+    case "7d":
+      query = query.gte("created_at", daysAgoUtc(7));
+      break;
+    case "30d":
+      query = query.gte("created_at", daysAgoUtc(30));
+      break;
+  }
+
+  // Sort
+  switch (filters.sort) {
+    case "registered_asc":
+      query = query.order("created_at", { ascending: true });
+      break;
+    case "active_desc":
+      query = query.order("last_login_at", { ascending: false, nullsFirst: false });
+      break;
+    case "name_asc":
+      query = query.order("full_name", { ascending: true, nullsFirst: false });
+      break;
+    case "registered_desc":
+    default:
+      query = query.order("created_at", { ascending: false });
+      break;
+  }
+
+  const { data } = await query.limit(limit);
   return (data as AdminUserRow[]) ?? [];
 }
 

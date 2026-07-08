@@ -1,6 +1,14 @@
 import type { Metadata } from "next";
-import { getAdminUsers } from "@/lib/db/admin";
+import {
+  getAdminUsers,
+  type AdminUserFilters,
+  type ActiveWithin,
+  type RegisteredWithin,
+  type UsersSort,
+} from "@/lib/db/admin";
 import { AdminHeader, Panel, EmptyRow, fmtDate, fmtDateTime } from "@/components/admin/ui";
+import { UsersFilterBar } from "@/components/admin/UsersFilterBar";
+import { sanitizeUniversity, sanitizeStudyTerm } from "@/lib/study-options";
 
 export const metadata: Metadata = { title: "Användare" };
 export const dynamic = "force-dynamic";
@@ -11,12 +19,53 @@ const PLAN_LABEL: Record<string, string> = {
   institution: "Institution",
 };
 
-export default async function AdminUsersPage() {
-  const users = await getAdminUsers(200);
+const PLAN_VALUES = ["free", "pro", "institution"];
+const ACTIVE_VALUES = ["today", "7d", "30d", "inactive30d"];
+const REGISTERED_VALUES = ["today", "7d", "30d"];
+const SORT_VALUES = ["registered_desc", "registered_asc", "active_desc", "name_asc"];
+
+const RESULT_LIMIT = 200;
+
+function first(v: string | string[] | undefined): string | undefined {
+  return Array.isArray(v) ? v[0] : v;
+}
+
+/** Return v only if it's in the allowlist (junk searchParams → undefined). */
+function pick<T extends string>(
+  v: string | undefined,
+  allowed: readonly string[]
+): T | undefined {
+  return v && allowed.includes(v) ? (v as T) : undefined;
+}
+
+interface PageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+export default async function AdminUsersPage({ searchParams }: PageProps) {
+  const sp = await searchParams;
+
+  const filters: AdminUserFilters = {
+    q: first(sp.q)?.slice(0, 100) || undefined,
+    university: sanitizeUniversity(first(sp.university)) ?? undefined,
+    studyTerm: sanitizeStudyTerm(first(sp.term)) ?? undefined,
+    plan: pick(first(sp.plan), PLAN_VALUES),
+    activeWithin: pick<ActiveWithin>(first(sp.active), ACTIVE_VALUES),
+    registeredWithin: pick<RegisteredWithin>(first(sp.registered), REGISTERED_VALUES),
+    sort: pick<UsersSort>(first(sp.sort), SORT_VALUES),
+  };
+
+  const users = await getAdminUsers(filters, RESULT_LIMIT);
+  const capped = users.length === RESULT_LIMIT;
 
   return (
     <div className="p-5 md:p-8 max-w-[1400px] mx-auto">
-      <AdminHeader title="Användare" subtitle={`${users.length} senaste (max 200)`} />
+      <AdminHeader
+        title="Användare"
+        subtitle={`${users.length} träffar${capped ? ` (max ${RESULT_LIMIT} — förfina filtret för fler)` : ""}`}
+      />
+
+      <UsersFilterBar />
 
       <Panel>
         <div className="overflow-x-auto">
@@ -33,7 +82,7 @@ export default async function AdminUsersPage() {
             </thead>
             <tbody className="divide-y divide-[#1d3557]/[0.04]">
               {users.length === 0 ? (
-                <EmptyRow colSpan={6} text="Inga användare ännu." />
+                <EmptyRow colSpan={6} text="Inga användare matchar filtret." />
               ) : (
                 users.map((u) => (
                   <tr key={u.user_id} className="hover:bg-[#F9FAFB] transition-colors">
