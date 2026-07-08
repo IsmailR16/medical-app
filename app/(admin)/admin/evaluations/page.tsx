@@ -1,22 +1,53 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getAdminEvaluations } from "@/lib/db/admin";
+import { getAdminEvaluations, getCaseOptions, type AdminEvaluationFilters } from "@/lib/db/admin";
+import type { Grade } from "@/lib/ai/patient";
 import { AdminHeader, Panel, EmptyRow, fmtDateTime } from "@/components/admin/ui";
+import { EvaluationsFilterBar } from "@/components/admin/EvaluationsFilterBar";
 import { getGradeBadgeStyle, getScoreTextColor } from "@/lib/ui/scores";
+import { firstParam, pickParam, uuidParam } from "@/lib/admin/params";
 import { Pencil, Check, X } from "lucide-react";
 
 export const metadata: Metadata = { title: "Utvärderingar" };
 export const dynamic = "force-dynamic";
 
-export default async function AdminEvaluationsPage() {
-  const evals = await getAdminEvaluations(100);
+const GRADE_VALUES = ["Excellent", "Good Pass", "Clear Pass", "Borderline", "Clear Fail"];
+const DX_VALUES = ["yes", "no"];
+const CREATED_VALUES = ["today", "7d", "30d"];
+const SORT_VALUES = ["created_desc", "score_desc", "score_asc"];
+const RESULT_LIMIT = 200;
+
+interface PageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+export default async function AdminEvaluationsPage({ searchParams }: PageProps) {
+  const sp = await searchParams;
+
+  const filters: AdminEvaluationFilters = {
+    q: firstParam(sp.q)?.slice(0, 100) || undefined,
+    caseId: uuidParam(firstParam(sp.case)),
+    grade: pickParam<Grade>(firstParam(sp.grade), GRADE_VALUES),
+    diagnosisCorrect: pickParam<"yes" | "no">(firstParam(sp.dx), DX_VALUES),
+    edited: firstParam(sp.edited) === "1" ? true : undefined,
+    createdWithin: pickParam<"today" | "7d" | "30d">(firstParam(sp.created), CREATED_VALUES),
+    sort: pickParam<"created_desc" | "score_desc" | "score_asc">(firstParam(sp.sort), SORT_VALUES),
+  };
+
+  const [cases, evals] = await Promise.all([
+    getCaseOptions(),
+    getAdminEvaluations(filters, RESULT_LIMIT),
+  ]);
+  const capped = evals.length === RESULT_LIMIT;
 
   return (
     <div className="p-5 md:p-8 max-w-[1400px] mx-auto">
       <AdminHeader
         title="Utvärderingar"
-        subtitle={`${evals.length} senaste (max 100) · klicka för att justera betyg`}
+        subtitle={`${evals.length} träffar${capped ? ` (max ${RESULT_LIMIT} — förfina filtret)` : ""} · klicka för att justera betyg`}
       />
+
+      <EvaluationsFilterBar cases={cases} />
 
       <Panel>
         <div className="overflow-x-auto">
@@ -34,7 +65,7 @@ export default async function AdminEvaluationsPage() {
             </thead>
             <tbody className="divide-y divide-[#1d3557]/[0.04]">
               {evals.length === 0 ? (
-                <EmptyRow colSpan={7} text="Inga utvärderingar ännu." />
+                <EmptyRow colSpan={7} text="Inga utvärderingar matchar filtret." />
               ) : (
                 evals.map((e) => (
                   <tr key={e.id} className="hover:bg-[#F9FAFB] transition-colors">

@@ -24,7 +24,7 @@ const GRADE_PCT: Record<Grade, number> = {
 export default async function AdminOverviewPage() {
   const [o, recentSessions, openFeedback] = await Promise.all([
     getAdminOverview(),
-    getAdminSessions(6),
+    getAdminSessions({}, 6),
     getAdminFeedback("new"),
   ]);
 

@@ -41,9 +41,14 @@ export function UsersFilterBar() {
 
   const currentQ = searchParams.get("q") ?? "";
   const [search, setSearch] = useState(currentQ);
+  const [lastQ, setLastQ] = useState(currentQ);
 
-  // Sync local field when the URL q changes externally (e.g. "Rensa").
-  useEffect(() => setSearch(currentQ), [currentQ]);
+  // Sync local field when the URL q changes externally (e.g. "Rensa"), using
+  // React's "adjust state during render" pattern (no effect → no cascade).
+  if (currentQ !== lastQ) {
+    setLastQ(currentQ);
+    setSearch(currentQ);
+  }
 
   const setParam = useCallback(
     (key: string, value: string) => {

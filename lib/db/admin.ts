@@ -331,13 +331,48 @@ export interface AdminSessionRow {
   submitted_at: string | null;
 }
 
-export async function getAdminSessions(limit = 50): Promise<AdminSessionRow[]> {
+export interface AdminSessionFilters {
+  q?: string; // user email
+  caseId?: string;
+  status?: string; // active | submitted | evaluated
+  startedWithin?: "today" | "7d" | "30d";
+  sort?: "started_desc" | "started_asc";
+}
+
+export async function getAdminSessions(
+  filters: AdminSessionFilters = {},
+  limit = 50
+): Promise<AdminSessionRow[]> {
   const sb = createServiceRoleClient();
-  const { data: sessions } = await sb
+
+  // Email search resolves to user_ids first; no matches → no rows.
+  let userIdFilter: string[] | null = null;
+  if (filters.q) {
+    userIdFilter = await userIdsByEmail(sb, filters.q);
+    if (userIdFilter !== null && userIdFilter.length === 0) return [];
+  }
+
+  let query = sb
     .from("sessions")
-    .select("id, user_id, case_id, status, started_at, submitted_at")
-    .order("started_at", { ascending: false })
-    .limit(limit);
+    .select("id, user_id, case_id, status, started_at, submitted_at");
+
+  if (userIdFilter && userIdFilter.length > 0) query = query.in("user_id", userIdFilter);
+  if (filters.caseId) query = query.eq("case_id", filters.caseId);
+  if (filters.status) query = query.eq("status", filters.status);
+  switch (filters.startedWithin) {
+    case "today":
+      query = query.gte("started_at", startOfUtcDay());
+      break;
+    case "7d":
+      query = query.gte("started_at", daysAgoUtc(7));
+      break;
+    case "30d":
+      query = query.gte("started_at", daysAgoUtc(30));
+      break;
+  }
+  query = query.order("started_at", { ascending: filters.sort === "started_asc" });
+
+  const { data: sessions } = await query.limit(limit);
   if (!sessions || sessions.length === 0) return [];
 
   const [caseMap, userMap] = await Promise.all([
@@ -457,15 +492,64 @@ export interface AdminEvaluationRow {
   created_at: string;
 }
 
-export async function getAdminEvaluations(limit = 50): Promise<AdminEvaluationRow[]> {
+export interface AdminEvaluationFilters {
+  q?: string; // user email
+  caseId?: string;
+  grade?: Grade;
+  diagnosisCorrect?: "yes" | "no";
+  edited?: boolean; // only manually-overridden evaluations
+  createdWithin?: "today" | "7d" | "30d";
+  sort?: "created_desc" | "score_desc" | "score_asc";
+}
+
+export async function getAdminEvaluations(
+  filters: AdminEvaluationFilters = {},
+  limit = 50
+): Promise<AdminEvaluationRow[]> {
   const sb = createServiceRoleClient();
-  const { data: evals } = await sb
+
+  let userIdFilter: string[] | null = null;
+  if (filters.q) {
+    userIdFilter = await userIdsByEmail(sb, filters.q);
+    if (userIdFilter !== null && userIdFilter.length === 0) return [];
+  }
+
+  let query = sb
     .from("evaluations")
     .select(
       "id, session_id, user_id, case_id, total_score, grade, diagnosis_correct, edited_at, created_at"
-    )
-    .order("created_at", { ascending: false })
-    .limit(limit);
+    );
+
+  if (userIdFilter && userIdFilter.length > 0) query = query.in("user_id", userIdFilter);
+  if (filters.caseId) query = query.eq("case_id", filters.caseId);
+  if (filters.grade) query = query.eq("grade", filters.grade);
+  if (filters.diagnosisCorrect === "yes") query = query.eq("diagnosis_correct", true);
+  if (filters.diagnosisCorrect === "no") query = query.eq("diagnosis_correct", false);
+  if (filters.edited) query = query.not("edited_at", "is", null);
+  switch (filters.createdWithin) {
+    case "today":
+      query = query.gte("created_at", startOfUtcDay());
+      break;
+    case "7d":
+      query = query.gte("created_at", daysAgoUtc(7));
+      break;
+    case "30d":
+      query = query.gte("created_at", daysAgoUtc(30));
+      break;
+  }
+  switch (filters.sort) {
+    case "score_desc":
+      query = query.order("total_score", { ascending: false });
+      break;
+    case "score_asc":
+      query = query.order("total_score", { ascending: true });
+      break;
+    default:
+      query = query.order("created_at", { ascending: false });
+      break;
+  }
+
+  const { data: evals } = await query.limit(limit);
   if (!evals || evals.length === 0) return [];
 
   const [caseMap, userMap] = await Promise.all([
@@ -749,6 +833,34 @@ async function emailMap(sb: Sb, userIds: string[]): Promise<Map<string, string>>
   return new Map(
     (data ?? []).map((u: { user_id: string; email: string }) => [u.user_id, u.email])
   );
+}
+
+/**
+ * Resolve a free-text email search to matching Clerk user_ids. Returns null
+ * when there's no usable search term (→ caller applies no user filter), or an
+ * array (possibly empty → caller should return no rows).
+ */
+async function userIdsByEmail(sb: Sb, q: string): Promise<string[] | null> {
+  const safe = sanitizeSearch(q);
+  if (!safe) return null;
+  const { data } = await sb
+    .from("users")
+    .select("user_id")
+    .ilike("email", `%${safe}%`)
+    .limit(1000);
+  return (data ?? []).map((u: { user_id: string }) => u.user_id);
+}
+
+/** Lightweight {id,title} list of all cases for filter dropdowns. */
+export interface CaseOption {
+  id: string;
+  title: string;
+}
+
+export async function getCaseOptions(): Promise<CaseOption[]> {
+  const sb = createServiceRoleClient();
+  const { data } = await sb.from("cases").select("id, title").order("title", { ascending: true });
+  return (data as CaseOption[]) ?? [];
 }
 
 /** Map session_id → evaluation_id for the given sessions (only those graded). */
