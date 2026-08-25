@@ -14,7 +14,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Info } from "lucide-react";
+import { Info, Award } from "lucide-react";
+import { getGradeBadgeStyle } from "@/lib/ui/scores";
 
 // Per-field character caps. Sum (+ rendered labels/newlines) must stay under
 // MAX_SUBMISSION_LENGTH (3000) in /api/sessions/[id]/messages so a maxed-out
@@ -102,8 +103,23 @@ export function DiagnosisModal({
       const data = await res.json();
 
       if (data.evaluated) {
-        const pct = Math.round((data.total_score ?? 0) * 100);
-        toast.success(`Utvärderad! ${data.grade} (${pct}%)`, { id: toastId });
+        toast.success(
+          <div className="flex items-center gap-4">
+            <Award style={{ width: "2em", height: "2em" }} className="flex-shrink-0" strokeWidth={1.5} />
+            <div className="flex flex-col">
+              <span style={{ fontSize: "200%", fontWeight: 700 }}>Utvärderad!</span>
+              <span
+                className={`inline-flex items-center px-3 py-1 rounded-lg font-semibold border ${getGradeBadgeStyle(
+                  data.grade
+                )}`}
+                style={{ fontSize: "200%" }}
+              >
+                {data.grade}
+              </span>
+            </div>
+          </div>,
+          { id: toastId }
+        );
       } else {
         toast.success("Inlämning mottagen", { id: toastId });
       }

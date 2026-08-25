@@ -23,6 +23,7 @@ import { PlanCheckout } from "@/components/dashboard/PlanCheckout";
 import { SurpriseMeButton } from "@/components/dashboard/SurpriseMeButton";
 import { FadeUp, Stagger, StaggerItem } from "@/components/dashboard/MotionWrappers";
 import { SessionStatusBadge } from "@/components/dashboard/SessionStatusBadge";
+import { getGradeBadgeStyle } from "@/lib/ui/scores";
 
 export const metadata: Metadata = {
   title: "Översikt",
@@ -47,6 +48,16 @@ export default async function DashboardPage() {
 
   const usageDisplay =
     isFree && !BETA_MODE ? `${sessionsUsed} / ${FREE_LIMIT}` : `${sessionsUsed} / ∞`;
+
+  function pctToGrade(pct: number) {
+    if (pct >= 70) return "Excellent";
+    if (pct >= 60) return "Good Pass";
+    if (pct >= 50) return "Clear Pass";
+    if (pct >= 30) return "Borderline";
+    return "Clear Fail";
+  }
+
+  const averageGrade = pctToGrade(avgScore ?? 0);
 
   return (
     <>
@@ -90,11 +101,10 @@ export default async function DashboardPage() {
             <p className="text-[11px] font-semibold text-[#94A3B8] uppercase tracking-[0.1em] mb-1">
               Genomsnittligt resultat
             </p>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl font-extrabold text-[#1d3557] tracking-tight font-mono">
-                {avgScore}
+              <div className="flex items-baseline gap-1.5">
+              <span className="text-lg font-extrabold text-[#1d3557] tracking-tight">
+                {averageGrade}
               </span>
-              <span className="text-[13px] text-[#94A3B8] font-medium">/ 100</span>
             </div>
           </StaggerItem>
 

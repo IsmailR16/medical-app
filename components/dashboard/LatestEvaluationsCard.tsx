@@ -55,9 +55,6 @@ export function LatestEvaluationsCard({
                 <Badge variant={e.diagnosis_correct ? "default" : "secondary"}>
                   {e.grade}
                 </Badge>
-                <span className="text-sm font-semibold tabular-nums">
-                  {Math.round(e.total_score * 100)}%
-                </span>
               </div>
             </li>
           ))}

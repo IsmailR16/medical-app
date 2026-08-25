@@ -51,8 +51,15 @@ export default async function SessionsPage() {
       iconColor: "text-amber-600",
     },
     {
-      label: "Snittpoäng",
-      value: stats.avgScorePct,
+      label: "Genomsnittligt betyg",
+      value: (() => {
+        const pct = stats.avgScorePct ?? 0;
+        if (pct >= 70) return "Excellent";
+        if (pct >= 60) return "Good Pass";
+        if (pct >= 50) return "Clear Pass";
+        if (pct >= 30) return "Borderline";
+        return "Clear Fail";
+      })(),
       icon: Target,
       iconBg: "bg-[#457b9d]/[0.06]",
       iconColor: "text-[#457b9d]",

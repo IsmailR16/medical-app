@@ -62,7 +62,7 @@ export function SessionsList({ initialSessions, initialNextCursor }: SessionsLis
           <span>Patientfall</span>
           <span>Datum</span>
           <span>Tid</span>
-          <span>Poäng</span>
+          <span>Betyg</span>
           <span>Status</span>
           <span />
         </div>
@@ -93,15 +93,10 @@ export function SessionsList({ initialSessions, initialNextCursor }: SessionsLis
                 {formatSessionDuration(s.started_at, s.submitted_at ?? s.evaluated_at)}
               </div>
 
-              {/* Grade + score */}
+              {/* Grade */}
               <div className="flex flex-col">
                 {s.grade !== null ? (
-                  <>
-                    <span className="text-[13px] font-bold text-[#1d3557]">{s.grade}</span>
-                    <span className="text-[11px] text-[#94A3B8] font-mono">
-                      {Math.round((s.total_score ?? 0) * 100)}%
-                    </span>
-                  </>
+                  <span className="text-[13px] font-bold text-[#1d3557]">{s.grade}</span>
                 ) : (
                   <span className="text-[#94A3B8]">—</span>
                 )}
