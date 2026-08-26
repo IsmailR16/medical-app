@@ -66,11 +66,11 @@ export function EvaluationsList({
           >
             <div className="flex flex-col lg:flex-row lg:items-center gap-4">
               {/* Grade Badge */}
-              <div className="flex-shrink-0">
+              <div className="flex-shrink-0 mb-1 lg:mb-0 lg:mr-3">
                 <div
-                  className={`min-h-16 min-w-16 px-2 py-1.5 rounded-2xl border-2 flex items-center justify-center text-center ${getGradeCircleStyle(ev.grade)}`}
+                  className={`min-h-14 min-w-24 px-3 py-2 rounded-2xl border-2 flex items-center justify-center text-center ${getGradeCircleStyle(ev.grade)}`}
                 >
-                  <span className="text-[11px] font-semibold leading-tight">
+                  <span className="text-xs font-semibold leading-tight">
                     {ev.grade}
                   </span>
                 </div>
