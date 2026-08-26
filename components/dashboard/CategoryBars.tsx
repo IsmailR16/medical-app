@@ -2,7 +2,6 @@
 
 import { motion } from "motion/react";
 import { ClipboardCheck, TrendingUp, TrendingDown } from "lucide-react";
-import { getScoreLabel } from "@/lib/ui/scores";
 
 interface CategoryData {
   category: string;
@@ -50,10 +49,11 @@ export function CategoryBars({ categories }: { categories: CategoryData[] }) {
                   ) : (
                     <TrendingDown className="w-3.5 h-3.5" strokeWidth={1.5} />
                   )}
+                  {item.trend}%
                 </div>
               )}
-              <span className="text-sm font-semibold text-[#1d3557] tracking-tight min-w-[40px] text-right">
-                {getScoreLabel(item.score)}
+              <span className="text-xl font-extrabold text-[#1d3557] tracking-tight font-mono min-w-[40px] text-right">
+                {item.score}
               </span>
             </div>
           </div>

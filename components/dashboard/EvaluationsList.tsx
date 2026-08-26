@@ -9,7 +9,6 @@ import type { EvaluationListItem } from "@/lib/db/dashboard";
 import {
   getGradeBadgeStyle,
   getGradeCircleStyle,
-  getScoreLabel,
 } from "@/lib/ui/scores";
 import { loadMoreEvaluations } from "@/app/(dashboard)/evaluations/actions";
 
@@ -70,8 +69,8 @@ export function EvaluationsList({
                 <div
                   className={`h-16 w-16 rounded-2xl border-2 flex items-center justify-center ${getGradeCircleStyle(ev.grade)}`}
                 >
-                  <span className="text-sm font-semibold text-center px-2">
-                    {ev.grade}
+                  <span className="text-xl font-extrabold font-mono">
+                    {Math.round(ev.total_score * 100)}
                   </span>
                 </div>
               </div>
@@ -111,8 +110,8 @@ export function EvaluationsList({
                   {RUBRIC_AREAS.slice(0, 4).map(({ key, label }) => (
                     <div key={key}>
                       <p className="text-[11px] text-[#94A3B8] mb-0.5">{label}</p>
-                      <p className="text-[14px] font-bold text-[#1d3557]">
-                        {getScoreLabel(areaScore(ev, key))}
+                      <p className="text-[14px] font-bold text-[#1d3557] font-mono">
+                        {areaScore(ev, key)}
                       </p>
                     </div>
                   ))}
