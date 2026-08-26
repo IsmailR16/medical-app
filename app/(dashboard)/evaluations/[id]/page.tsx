@@ -19,7 +19,12 @@ import { getEvaluationBySession } from "@/lib/db/dashboard";
 import { TopBar } from "@/components/dashboard/TopBar";
 import { FadeUp, Stagger, StaggerItem } from "@/components/dashboard/MotionWrappers";
 import { EvaluationFeedback } from "@/components/dashboard/EvaluationFeedback";
-import { getGradeBadgeStyle } from "@/lib/ui/scores";
+import {
+  getScoreBarColor,
+  getScoreTextColor,
+  getGradeBadgeStyle,
+  getGradeTextColor,
+} from "@/lib/ui/scores";
 
 interface EvaluationPageProps {
   params: Promise<{ id: string }>;
@@ -40,7 +45,12 @@ export default async function EvaluationPage({ params }: EvaluationPageProps) {
     klinisk_resonemang: "Kliniskt resonemang",
     bedomning_och_atgard: "Bedömning & åtgärd",
   };
-  
+  const scores = ev.rubric_scores.map((a) => ({
+    category: AREA_LABELS[a.area] ?? a.area,
+    score: Math.round(a.raw_score * 100),
+    weight: a.weight,
+  }));
+  const totalPct = Math.round(ev.total_score * 100);
 
   return (
     <>
@@ -72,12 +82,15 @@ export default async function EvaluationPage({ params }: EvaluationPageProps) {
           </div>
         </FadeUp>
 
-        {/* Overall Grade (no numeric score) */}
+        {/* Overall Score */}
         <FadeUp delay={0.16} className="p-[3px] rounded-[2rem] bg-gradient-to-br from-[#457b9d]/20 to-[#a8dadc]/20 ring-1 ring-[#1d3557]/[0.04]">
           <div className="bg-white rounded-[calc(2rem-3px)] py-8 text-center">
             <p className="text-[11px] font-semibold text-[#94A3B8] uppercase tracking-[0.1em] mb-2">
-              Betyg
+              Totalpoäng
             </p>
+            <div className={`text-6xl md:text-7xl font-extrabold font-mono mb-3 ${getGradeTextColor(ev.grade)}`}>
+              {totalPct}
+            </div>
             <span className={`inline-flex items-center px-3 py-1 rounded-lg text-[12px] font-semibold border ${getGradeBadgeStyle(ev.grade)}`}>
               {ev.grade}
             </span>
@@ -87,7 +100,36 @@ export default async function EvaluationPage({ params }: EvaluationPageProps) {
           </div>
         </FadeUp>
 
-        {/* Detailed per-area scores removed — showing only qualitative feedback and grade */}
+        {/* Score Breakdown */}
+        <FadeUp delay={0.24}>
+          <h2 className="text-lg font-bold text-[#1d3557] tracking-tight mb-4">
+            Detaljerad bedömning
+          </h2>
+          <Stagger className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {scores.map((item) => (
+              <StaggerItem
+                key={item.category}
+                className="bg-white rounded-2xl p-5 border border-[#1d3557]/[0.06] shadow-[0_2px_8px_-4px_rgba(29,53,87,0.06)]"
+              >
+                <p className="text-[11px] font-semibold text-[#94A3B8] uppercase tracking-[0.1em] mb-2">
+                  {item.category}
+                </p>
+                <div className="flex items-baseline justify-between mb-2">
+                  <span className={`text-2xl font-extrabold font-mono ${getScoreTextColor(item.score)}`}>
+                    {item.score}
+                  </span>
+                  <span className="text-[13px] text-[#94A3B8]">/ 100</span>
+                </div>
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#1d3557]/[0.04]">
+                  <div
+                    className={`h-full rounded-full transition-all ${getScoreBarColor(item.score)}`}
+                    style={{ width: `${item.score}%` }}
+                  />
+                </div>
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </FadeUp>
 
         {/* Summary */}
         {ev.summary && (
