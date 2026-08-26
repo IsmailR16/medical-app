@@ -1,6 +1,20 @@
 // Grade band labels. Kept local (not imported from the server-only patient.ts)
 // so this module stays safe to use anywhere.
-type Grade = "Excellent" | "Good Pass" | "Clear Pass" | "Borderline" | "Clear Fail";
+export type Grade = "Excellent" | "Good Pass" | "Clear Pass" | "Borderline" | "Clear Fail";
+
+/**
+ * Map a 0-100 average percentage to the same 5-band grade scoreToGrade
+ * (lib/ai/patient.ts) assigns individual evaluations, for displaying an
+ * aggregate (e.g. "average grade across sessions") without a numeric score.
+ * Thresholds mirror scoreToGrade's 0.60/0.40/0.30/0.20 exactly.
+ */
+export function pctToGrade(pct: number): Grade {
+  if (pct >= 60) return "Excellent";
+  if (pct >= 40) return "Good Pass";
+  if (pct >= 30) return "Clear Pass";
+  if (pct >= 20) return "Borderline";
+  return "Clear Fail";
+}
 
 export type ScoreTier = "excellent" | "good" | "pass" | "borderline" | "poor";
 

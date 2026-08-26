@@ -23,6 +23,7 @@ import { PlanCheckout } from "@/components/dashboard/PlanCheckout";
 import { SurpriseMeButton } from "@/components/dashboard/SurpriseMeButton";
 import { FadeUp, Stagger, StaggerItem } from "@/components/dashboard/MotionWrappers";
 import { SessionStatusBadge } from "@/components/dashboard/SessionStatusBadge";
+import { pctToGrade } from "@/lib/ui/scores";
 
 export const metadata: Metadata = {
   title: "Översikt",
@@ -91,10 +92,9 @@ export default async function DashboardPage() {
               Genomsnittligt resultat
             </p>
             <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl font-extrabold text-[#1d3557] tracking-tight font-mono">
-                {avgScore}
+              <span className="text-lg font-extrabold text-[#1d3557] tracking-tight">
+                {pctToGrade(avgScore)}
               </span>
-              <span className="text-[13px] text-[#94A3B8] font-medium">/ 100</span>
             </div>
           </StaggerItem>
 

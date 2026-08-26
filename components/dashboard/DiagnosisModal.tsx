@@ -102,8 +102,7 @@ export function DiagnosisModal({
       const data = await res.json();
 
       if (data.evaluated) {
-        const pct = Math.round((data.total_score ?? 0) * 100);
-        toast.success(`Utvärderad! ${data.grade} (${pct}%)`, { id: toastId });
+        toast.success(`Utvärderad! ${data.grade}`, { id: toastId });
       } else {
         toast.success("Inlämning mottagen", { id: toastId });
       }

@@ -18,6 +18,7 @@ import { getSessionsPage, getSessionStats } from "@/lib/db/dashboard";
 import { TopBar } from "@/components/dashboard/TopBar";
 import { FadeUp, Stagger, StaggerItem } from "@/components/dashboard/MotionWrappers";
 import { SessionsList } from "@/components/dashboard/SessionsList";
+import { pctToGrade } from "@/lib/ui/scores";
 
 export default async function SessionsPage() {
   const user = await getOrCreateUser();
@@ -51,11 +52,12 @@ export default async function SessionsPage() {
       iconColor: "text-amber-600",
     },
     {
-      label: "Snittpoäng",
-      value: stats.avgScorePct,
+      label: "Genomsnittligt betyg",
+      value: pctToGrade(stats.avgScorePct),
       icon: Target,
       iconBg: "bg-[#457b9d]/[0.06]",
       iconColor: "text-[#457b9d]",
+      isText: true,
     },
   ];
 
@@ -95,7 +97,11 @@ export default async function SessionsPage() {
               <p className="text-[11px] font-semibold text-[#94A3B8] uppercase tracking-[0.1em] mb-1">
                 {s.label}
               </p>
-              <span className="text-2xl font-extrabold text-[#1d3557] tracking-tight font-mono">
+              <span
+                className={`font-extrabold text-[#1d3557] tracking-tight ${
+                  s.isText ? "text-lg" : "text-2xl font-mono"
+                }`}
+              >
                 {s.value}
               </span>
             </StaggerItem>

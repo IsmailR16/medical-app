@@ -390,9 +390,8 @@ export async function POST(
         })
         .eq("id", sessionId);
 
-      // Save a system message confirming evaluation
-      const pct = Math.round(evaluation.total_score * 100);
-      const evalSummaryContent = `Utvärdering klar! Betyg: ${evaluation.grade} (${pct}%)\n\n${evaluation.summary}`;
+      // Save a system message confirming evaluation (no numeric score shown to the user)
+      const evalSummaryContent = `Utvärdering klar! Betyg: ${evaluation.grade}\n\n${evaluation.summary}`;
 
       const { data: evalMsg } = await sb
         .from("messages")
@@ -417,7 +416,6 @@ export async function POST(
         },
         evaluated: true,
         grade: evaluation.grade,
-        total_score: evaluation.total_score,
       });
     } catch (evalErr) {
       console.error("Evaluation failed:", evalErr);

@@ -21,9 +21,8 @@ import { FadeUp, Stagger, StaggerItem } from "@/components/dashboard/MotionWrapp
 import { EvaluationFeedback } from "@/components/dashboard/EvaluationFeedback";
 import {
   getScoreBarColor,
-  getScoreTextColor,
+  getScoreLabel,
   getGradeBadgeStyle,
-  getGradeTextColor,
 } from "@/lib/ui/scores";
 
 interface EvaluationPageProps {
@@ -50,7 +49,6 @@ export default async function EvaluationPage({ params }: EvaluationPageProps) {
     score: Math.round(a.raw_score * 100),
     weight: a.weight,
   }));
-  const totalPct = Math.round(ev.total_score * 100);
 
   return (
     <>
@@ -82,15 +80,12 @@ export default async function EvaluationPage({ params }: EvaluationPageProps) {
           </div>
         </FadeUp>
 
-        {/* Overall Score */}
+        {/* Overall Grade */}
         <FadeUp delay={0.16} className="p-[3px] rounded-[2rem] bg-gradient-to-br from-[#457b9d]/20 to-[#a8dadc]/20 ring-1 ring-[#1d3557]/[0.04]">
           <div className="bg-white rounded-[calc(2rem-3px)] py-8 text-center">
             <p className="text-[11px] font-semibold text-[#94A3B8] uppercase tracking-[0.1em] mb-2">
-              Totalpoäng
+              Betyg
             </p>
-            <div className={`text-6xl md:text-7xl font-extrabold font-mono mb-3 ${getGradeTextColor(ev.grade)}`}>
-              {totalPct}
-            </div>
             <span className={`inline-flex items-center px-3 py-1 rounded-lg text-[12px] font-semibold border ${getGradeBadgeStyle(ev.grade)}`}>
               {ev.grade}
             </span>
@@ -115,10 +110,9 @@ export default async function EvaluationPage({ params }: EvaluationPageProps) {
                   {item.category}
                 </p>
                 <div className="flex items-baseline justify-between mb-2">
-                  <span className={`text-2xl font-extrabold font-mono ${getScoreTextColor(item.score)}`}>
-                    {item.score}
+                  <span className="text-lg font-bold text-[#1d3557]">
+                    {getScoreLabel(item.score)}
                   </span>
-                  <span className="text-[13px] text-[#94A3B8]">/ 100</span>
                 </div>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#1d3557]/[0.04]">
                   <div

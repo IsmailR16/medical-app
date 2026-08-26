@@ -19,6 +19,7 @@ import { TopBar } from "@/components/dashboard/TopBar";
 import { FadeUp, Stagger, StaggerItem } from "@/components/dashboard/MotionWrappers";
 import { CategoryBars } from "@/components/dashboard/CategoryBars";
 import { EvaluationsList } from "@/components/dashboard/EvaluationsList";
+import { pctToGrade, getScoreLabel } from "@/lib/ui/scores";
 
 const AREA_LABELS: Record<string, string> = {
   anamnes: "Anamnes",
@@ -55,9 +56,9 @@ export default async function EvaluationsPage() {
 
   const stats = [
     { label: "Genomförda fall", value: totalCases, icon: Target, iconBg: "bg-[#457b9d]/[0.06]", iconColor: "text-[#457b9d]", suffix: "totalt" },
-    { label: "Genomsnitt", value: averagePct, icon: BarChart3, iconBg: "bg-emerald-50", iconColor: "text-emerald-600", suffix: "%" },
+    { label: "Genomsnittligt betyg", value: pctToGrade(averagePct), icon: BarChart3, iconBg: "bg-emerald-50", iconColor: "text-emerald-600", suffix: "", isText: true },
     { label: "Övningstid", value: `${totalHours}h`, icon: Clock, iconBg: "bg-[#457b9d]/[0.06]", iconColor: "text-[#457b9d]", suffix: "totalt" },
-    { label: "Bästa område", value: best, icon: Award, iconBg: "bg-amber-50", iconColor: "text-amber-600", suffix: "högst poäng", isText: true },
+    { label: "Bästa område", value: best, icon: Award, iconBg: "bg-amber-50", iconColor: "text-amber-600", suffix: "", isText: true },
   ];
 
   /* ---- Recommendations ---- */
@@ -121,12 +122,11 @@ export default async function EvaluationsPage() {
                       </h2>
                     </div>
                     <div className="flex items-baseline gap-2 mb-2">
-                      <span className="text-5xl font-extrabold text-white tracking-tight font-mono">
-                        {averagePct}
+                      <span className="text-4xl font-extrabold text-white tracking-tight">
+                        {pctToGrade(averagePct)}
                       </span>
-                      <span className="text-xl text-white/30 font-medium">%</span>
                     </div>
-                    <p className="text-[14px] text-white/40">Genomsnitt över alla kategorier</p>
+                    <p className="text-[14px] text-white/40">Genomsnittligt betyg över dina fall</p>
                   </div>
                   <div className="hidden lg:flex items-center justify-center">
                     <div className="w-36 h-36 bg-white/[0.04] rounded-full border border-white/[0.06] flex items-center justify-center">
@@ -164,7 +164,7 @@ export default async function EvaluationsPage() {
                     Fokusera på {weakest.category.toLowerCase()}
                   </h3>
                   <p className="text-[13px] text-[#64748B] leading-relaxed">
-                    Din prestation inom {weakest.category.toLowerCase()} ligger på {weakest.score}%. Överväg att gå igenom fall som fokuserar på detta färdighetsområde.
+                    Din prestation inom {weakest.category.toLowerCase()} bedöms som {getScoreLabel(weakest.score).toLowerCase()}. Överväg att gå igenom fall som fokuserar på detta färdighetsområde.
                   </p>
                 </div>
               )}
@@ -174,7 +174,7 @@ export default async function EvaluationsPage() {
                     Bra framsteg inom {strongest.category.toLowerCase()}
                   </h3>
                   <p className="text-[13px] text-[#64748B] leading-relaxed">
-                    Du presterar starkast inom {strongest.category.toLowerCase()} med {strongest.score}%. Fortsätt träna för att behålla denna nivå.
+                    Du presterar starkast inom {strongest.category.toLowerCase()} och bedöms som {getScoreLabel(strongest.score).toLowerCase()}. Fortsätt träna för att behålla denna nivå.
                   </p>
                 </div>
               )}
