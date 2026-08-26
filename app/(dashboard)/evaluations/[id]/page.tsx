@@ -83,10 +83,10 @@ export default async function EvaluationPage({ params }: EvaluationPageProps) {
         {/* Overall Grade */}
         <FadeUp delay={0.16} className="p-[3px] rounded-[2rem] bg-gradient-to-br from-[#457b9d]/20 to-[#a8dadc]/20 ring-1 ring-[#1d3557]/[0.04]">
           <div className="bg-white rounded-[calc(2rem-3px)] py-8 text-center">
-            <p className="text-[11px] font-semibold text-[#94A3B8] uppercase tracking-[0.1em] mb-2">
+            <p className="text-[22px] font-semibold text-[#94A3B8] uppercase tracking-[0.1em] mb-2">
               Betyg
             </p>
-            <span className={`inline-flex items-center px-3 py-1 rounded-lg text-[12px] font-semibold border ${getGradeBadgeStyle(ev.grade)}`}>
+            <span className={`inline-flex items-center px-5 py-2 rounded-lg text-[24px] font-semibold border ${getGradeBadgeStyle(ev.grade)}`}>
               {ev.grade}
             </span>
             <div className="mt-5 text-[13px] text-[#94A3B8]">
