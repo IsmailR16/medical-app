@@ -65,12 +65,12 @@ export function EvaluationsList({
             className="bg-white rounded-2xl border border-[#1d3557]/[0.06] shadow-[0_2px_8px_-4px_rgba(29,53,87,0.06)] hover:shadow-[0_8px_24px_-8px_rgba(29,53,87,0.1)] transition-all duration-300 p-5 md:p-6"
           >
             <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-              {/* Score Circle */}
+              {/* Grade Badge */}
               <div className="flex-shrink-0">
                 <div
-                  className={`h-16 w-16 rounded-2xl border-2 flex items-center justify-center ${getGradeCircleStyle(ev.grade)}`}
+                  className={`min-h-16 min-w-16 px-2 py-1.5 rounded-2xl border-2 flex items-center justify-center text-center ${getGradeCircleStyle(ev.grade)}`}
                 >
-                  <span className="text-sm font-semibold text-center px-2">
+                  <span className="text-[11px] font-semibold leading-tight">
                     {ev.grade}
                   </span>
                 </div>
