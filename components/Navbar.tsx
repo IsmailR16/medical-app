@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Logo from "@/components/Logo";
+import { LocaleToggle } from "@/components/LocaleToggle";
 
 const MOBILE_BREAKPOINT = 768;
 const SCROLL_THRESHOLD = 80;
@@ -164,6 +165,7 @@ export default function Navbar({ isSignedIn = false }: { isSignedIn?: boolean })
             >
               Priser
             </a>
+            <LocaleToggle />
           </div>
 
           {isSignedIn ? (
@@ -267,6 +269,7 @@ export default function Navbar({ isSignedIn = false }: { isSignedIn?: boolean })
           >
             Priser
           </a>
+          <LocaleToggle className="menu-link text-2xl font-semibold" />
           <Link
             href={isSignedIn ? "/dashboard" : "/sign-up"}
             className="menu-link mt-4 inline-flex items-center gap-2 bg-[#1D3557] text-white rounded-full px-7 py-3.5 text-base font-semibold"

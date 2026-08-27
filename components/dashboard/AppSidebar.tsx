@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { useSidebarCtx } from "./SidebarContext";
 import { FeedbackButton } from "./FeedbackButton";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 
 const navItems = [
   { path: "/dashboard", label: "Översikt", icon: LayoutDashboard },
@@ -205,6 +206,8 @@ export function AppSidebar({ user }: AppSidebarProps) {
           </button>
 
           <FeedbackButton collapsed={collapsed} mobileOpen={mobileOpen} />
+
+          <LanguageSwitcher collapsed={collapsed} mobileOpen={mobileOpen} />
 
           <button
             onClick={toggleTheme}
