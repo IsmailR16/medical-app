@@ -3,9 +3,11 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
+import { useTranslations } from "next-intl";
 import { ArrowUpRight, Loader2 } from "lucide-react";
 
 export function SurpriseMeButton() {
+  const t = useTranslations("dashboard.surpriseMe");
   const router = useRouter();
   const [starting, setStarting] = useState(false);
   const inflightRef = useRef(false);
@@ -15,18 +17,18 @@ export function SurpriseMeButton() {
     inflightRef.current = true;
     setStarting(true);
 
-    const toastId = toast.loading("Slumpar fall...");
+    const toastId = toast.loading(t("randomizing"));
     try {
       const res = await fetch("/api/sessions/start-random", { method: "POST" });
       if (!res.ok) {
         const body = await res.json().catch(() => null);
-        throw new Error(body?.error ?? "Kunde inte starta sessionen.");
+        throw new Error(body?.error ?? t("startFailed"));
       }
       const { sessionId } = await res.json();
-      toast.success("Session startad", { id: toastId });
+      toast.success(t("started"), { id: toastId });
       router.push(`/sessions/${sessionId}`);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Något gick fel.", {
+      toast.error(err instanceof Error ? err.message : t("genericError"), {
         id: toastId,
       });
       inflightRef.current = false;
@@ -43,11 +45,11 @@ export function SurpriseMeButton() {
       {starting ? (
         <>
           <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2} />
-          Startar...
+          {t("starting")}
         </>
       ) : (
         <>
-          Överraska mig
+          {t("cta")}
           <ArrowUpRight
             className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
             strokeWidth={1.5}

@@ -1,10 +1,12 @@
 {
   "privacyPolicy": {
     "title": "Integritetspolicy",
+    "metaDescription": "Hur Diagnostika behandlar dina personuppgifter — kontaktuppgifter, lagringstider, rättigheter enligt GDPR.",
     "fallback": "# Integritetspolicy\n\n*Denna sida fylls med innehåll innan publik launch. Tills dess, kontakta privacy@diagnostika.se vid frågor.*"
   },
   "termsOfService": {
     "title": "Användarvillkor",
+    "metaDescription": "Diagnostikas användarvillkor — vad du får och inte får göra på plattformen.",
     "fallback": "# Användarvillkor\n\n*Denna sida fylls med innehåll innan publik launch. Tills dess, kontakta privacy@diagnostika.se vid frågor.*"
   }
 }

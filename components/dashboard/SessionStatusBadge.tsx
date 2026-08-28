@@ -1,5 +1,5 @@
+import { useTranslations } from "next-intl";
 import {
-  getSessionStatusLabel,
   getSessionStatusStyle,
   SESSION_STATUS_DOT,
   type SessionStatus,
@@ -14,8 +14,9 @@ export function SessionStatusBadge({
   status,
   variant = "list",
 }: SessionStatusBadgeProps) {
+  const t = useTranslations(`dashboard.sessionStatus.${variant}`);
   const style = getSessionStatusStyle(status);
-  const label = getSessionStatusLabel(status, variant);
+  const label = t.has(status) ? t(status) : status;
   const dot = SESSION_STATUS_DOT[status as SessionStatus];
 
   return (

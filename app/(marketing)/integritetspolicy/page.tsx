@@ -4,11 +4,10 @@ import path from "node:path";
 import { getLocale, getTranslations } from "next-intl/server";
 import { LegalDoc } from "@/components/marketing/LegalDoc";
 
-export const metadata: Metadata = {
-  title: "Integritetspolicy",
-  description:
-    "Hur Diagnostika behandlar dina personuppgifter — kontaktuppgifter, lagringstider, rättigheter enligt GDPR.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("legal.privacyPolicy");
+  return { title: t("title"), description: t("metaDescription") };
+}
 
 // NOTE: the English document (docs/legal/privacy-policy.en.md) is an
 // AI-drafted translation of the Swedish original. It has not had legal

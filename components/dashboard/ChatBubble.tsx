@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Sparkles, AlertTriangle, FileText } from "lucide-react";
 
@@ -8,6 +9,7 @@ interface ChatBubbleProps {
 }
 
 export function ChatBubble({ content, role, timestamp }: ChatBubbleProps) {
+  const t = useTranslations("dashboard.chatBubble");
   const isUser = role === "user";
   const isAssistant = role === "assistant";
   const isSystem = role === "system";
@@ -33,7 +35,7 @@ export function ChatBubble({ content, role, timestamp }: ChatBubbleProps) {
               strokeWidth={1.5}
             />
             <p className="text-[11px] font-semibold text-[#457b9d] uppercase tracking-wide">
-              Inlämnad bedömning
+              {t("submittedAssessment")}
             </p>
           </div>
           <p className="text-[13px] text-[#1d3557] leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
@@ -59,7 +61,7 @@ export function ChatBubble({ content, role, timestamp }: ChatBubbleProps) {
           />
           <div className="flex-1 min-w-0">
             <p className="text-[11px] font-semibold text-amber-900 uppercase tracking-wide mb-1">
-              Diagnostika-systemet
+              {t("systemLabel")}
             </p>
             <p className="text-[13px] text-amber-900 leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
               {content}

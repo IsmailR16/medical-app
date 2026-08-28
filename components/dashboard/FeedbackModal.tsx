@@ -4,16 +4,17 @@ import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import toast from "react-hot-toast";
+import { useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "motion/react";
 import { MessageCircle, X, Loader2, Bug, Lightbulb, HelpCircle, MoreHorizontal } from "lucide-react";
 
 export type FeedbackCategory = "bug" | "suggestion" | "question" | "other";
 
-const CATEGORIES: { id: FeedbackCategory; label: string; icon: typeof Bug }[] = [
-  { id: "bug", label: "Bugg", icon: Bug },
-  { id: "suggestion", label: "Förslag", icon: Lightbulb },
-  { id: "question", label: "Fråga", icon: HelpCircle },
-  { id: "other", label: "Annat", icon: MoreHorizontal },
+const CATEGORY_IDS: { id: FeedbackCategory; icon: typeof Bug }[] = [
+  { id: "bug", icon: Bug },
+  { id: "suggestion", icon: Lightbulb },
+  { id: "question", icon: HelpCircle },
+  { id: "other", icon: MoreHorizontal },
 ];
 
 const MAX_LENGTH = 2000;
@@ -52,10 +53,14 @@ export function FeedbackModal({
   initialCategory = "suggestion",
   context,
   sessionId,
-  placeholder = "Beskriv så detaljerat du vill...",
-  title = "Skicka återkoppling",
-  description = "Vi läser allt. Berätta vad som funkar, vad som inte funkar eller vad du saknar.",
+  placeholder,
+  title,
+  description,
 }: FeedbackModalProps) {
+  const t = useTranslations("dashboard.feedbackModal");
+  const resolvedPlaceholder = placeholder ?? t("defaultPlaceholder");
+  const resolvedTitle = title ?? t("defaultTitle");
+  const resolvedDescription = description ?? t("defaultDescription");
   const [category, setCategory] = useState<FeedbackCategory>(initialCategory);
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -90,12 +95,12 @@ export function FeedbackModal({
     if (inflightRef.current) return;
     const trimmed = message.trim();
     if (!trimmed) {
-      toast.error("Skriv en kort beskrivning först.");
+      toast.error(t("emptyMessageError"));
       return;
     }
     inflightRef.current = true;
     setSubmitting(true);
-    const toastId = toast.loading("Skickar...");
+    const toastId = toast.loading(t("sending"));
     // Context (e.g. graded case/session) is attached here, not in the
     // editable field — the user can't delete it, so feedback stays traceable.
     const payloadMessage = context ? `${context}\n\n${trimmed}` : trimmed;
@@ -107,12 +112,12 @@ export function FeedbackModal({
       });
       if (!res.ok) {
         const body = await res.json().catch(() => null);
-        throw new Error(body?.error ?? "Kunde inte skicka.");
+        throw new Error(body?.error ?? t("sendFailedError"));
       }
-      toast.success("Tack för din återkoppling!", { id: toastId });
+      toast.success(t("successToast"), { id: toastId });
       onClose();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Något gick fel.", {
+      toast.error(err instanceof Error ? err.message : t("genericError"), {
         id: toastId,
       });
     } finally {
@@ -148,7 +153,7 @@ export function FeedbackModal({
             >
               <button
                 onClick={() => !submitting && onClose()}
-                aria-label="Stäng"
+                aria-label={t("close")}
                 disabled={submitting}
                 className="absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-lg text-[#94A3B8] hover:text-[#1d3557] hover:bg-[#F9FAFB] transition-all duration-200 cursor-pointer disabled:opacity-50"
               >
@@ -163,15 +168,15 @@ export function FeedbackModal({
                   id="feedback-title"
                   className="text-xl font-extrabold text-[#1d3557] tracking-tight mb-1"
                 >
-                  {title}
+                  {resolvedTitle}
                 </h2>
                 <p className="text-[13px] text-[#64748B] leading-relaxed mb-5">
-                  {description}
+                  {resolvedDescription}
                 </p>
 
                 {/* Category */}
                 <div className="grid grid-cols-4 gap-2 mb-5">
-                  {CATEGORIES.map((c) => {
+                  {CATEGORY_IDS.map((c) => {
                     const Icon = c.icon;
                     const selected = category === c.id;
                     return (
@@ -186,7 +191,7 @@ export function FeedbackModal({
                         } disabled:opacity-50`}
                       >
                         <Icon className="w-4 h-4" strokeWidth={1.5} />
-                        <span className="text-[11px] font-semibold">{c.label}</span>
+                        <span className="text-[11px] font-semibold">{t(`categories.${c.id}`)}</span>
                       </button>
                     );
                   })}
@@ -194,7 +199,7 @@ export function FeedbackModal({
 
                 {/* Message */}
                 <label className="block text-[12px] font-semibold text-[#1d3557] mb-1.5">
-                  Meddelande
+                  {t("messageLabel")}
                 </label>
                 <textarea
                   value={message}
@@ -202,7 +207,7 @@ export function FeedbackModal({
                   maxLength={MAX_LENGTH}
                   disabled={submitting}
                   rows={5}
-                  placeholder={placeholder}
+                  placeholder={resolvedPlaceholder}
                   className="w-full px-3.5 py-2.5 bg-[#F9FAFB] border border-[#1d3557]/[0.06] rounded-xl text-[13px] text-[#1d3557] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#457b9d]/40 focus:shadow-[0_0_0_3px_rgba(69,123,157,0.08)] transition-all duration-300 resize-none disabled:opacity-50"
                 />
                 <p className="text-[10.5px] text-[#94A3B8] mt-1 text-right">
@@ -217,10 +222,10 @@ export function FeedbackModal({
                   {submitting ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2} />
-                      Skickar...
+                      {t("sending")}
                     </>
                   ) : (
-                    "Skicka"
+                    t("send")
                   )}
                 </button>
               </div>

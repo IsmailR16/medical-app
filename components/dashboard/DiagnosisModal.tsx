@@ -3,6 +3,7 @@
 import { useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -35,6 +36,7 @@ export function DiagnosisModal({
   onOpenChange,
   sessionId,
 }: DiagnosisModalProps) {
+  const t = useTranslations("dashboard.diagnosisModal");
   const router = useRouter();
   const [primaryDiagnosis, setPrimaryDiagnosis] = useState("");
   const [differentials, setDifferentials] = useState("");
@@ -53,12 +55,12 @@ export function DiagnosisModal({
     // those run concurrently, presenting them sequentially gives the user
     // a sense of progress instead of an opaque spinner for 20-30s.
     const progressMessages = [
-      "Skickar inlämning…",
-      "AI granskar din anamnes…",
-      "Bedömer beställda undersökningar…",
-      "Värderar kliniskt resonemang…",
-      "Sammanställer återkoppling…",
-      "Snart klart…",
+      t("progress1"),
+      t("progress2"),
+      t("progress3"),
+      t("progress4"),
+      t("progress5"),
+      t("progress6"),
     ];
     const STEP_MS = 5000;
     // Fixed width so the toast doesn't visually "pulse" wider/narrower
@@ -96,27 +98,27 @@ export function DiagnosisModal({
 
       if (!res.ok) {
         const body = await res.json().catch(() => null);
-        throw new Error(body?.error ?? "Kunde inte skicka inlämningen.");
+        throw new Error(body?.error ?? t("submitFailedError"));
       }
 
       const data = await res.json();
 
       if (data.evaluated) {
-        toast.success(`Utvärderad! ${data.grade}`, { id: toastId });
+        toast.success(t("evaluatedToast", { grade: data.grade }), { id: toastId });
       } else {
-        toast.success("Inlämning mottagen", { id: toastId });
+        toast.success(t("receivedToast"), { id: toastId });
       }
 
       onOpenChange(false);
       router.push(`/evaluations/${sessionId}`);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Något gick fel.", { id: toastId });
+      toast.error(err instanceof Error ? err.message : t("genericError"), { id: toastId });
     } finally {
       clearInterval(progressInterval);
       inflightRef.current = false;
       setSubmitting(false);
     }
-  }, [sessionId, primaryDiagnosis, differentials, treatmentPlan, reasoning, onOpenChange, router]);
+  }, [sessionId, primaryDiagnosis, differentials, treatmentPlan, reasoning, onOpenChange, router, t]);
 
   const isValid =
     primaryDiagnosis.trim().length > 0 && treatmentPlan.trim().length > 0;
@@ -125,9 +127,9 @@ export function DiagnosisModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl flex flex-col max-h-[85vh] overflow-hidden">
         <DialogHeader className="shrink-0">
-          <DialogTitle>Lämna in bedömning</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
-            Ange din bedömning baserat på anamnes och beställda undersökningar
+            {t("description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -135,19 +137,16 @@ export function DiagnosisModal({
           <div className="flex gap-2.5 rounded-xl border border-[#457b9d]/20 bg-[#457b9d]/[0.06] p-3">
             <Info className="w-4 h-4 text-[#457b9d] shrink-0 mt-0.5" strokeWidth={1.5} />
             <p className="text-[12px] text-[#1d3557]/80 leading-relaxed">
-              Tips: informera patienten i chatten om diagnos, plan och
-              säkerhetsnät (när hen ska söka vård igen) <strong>innan</strong> du
-              lämnar in - patientkommunikationen bedöms separat under{" "}
-              <strong>Kommunikation</strong>.
+              {t.rich("tip", { strong: (chunks) => <strong>{chunks}</strong> })}
             </p>
           </div>
           <div className="space-y-2">
             <Label htmlFor="primary_diagnosis">
-              Primär diagnos <span className="text-red-500">*</span>
+              {t("primaryDiagnosisLabel")} <span className="text-red-500">*</span>
             </Label>
             <Textarea
               id="primary_diagnosis"
-              placeholder="Ange din mest sannolika diagnos…"
+              placeholder={t("primaryDiagnosisPlaceholder")}
               value={primaryDiagnosis}
               onChange={(e) => setPrimaryDiagnosis(e.target.value)}
               maxLength={MAX_DIAGNOSIS}
@@ -160,10 +159,10 @@ export function DiagnosisModal({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="differentials">Differentialdiagnoser</Label>
+            <Label htmlFor="differentials">{t("differentialsLabel")}</Label>
             <Textarea
               id="differentials"
-              placeholder="En diagnos per rad, t.ex.&#10;Aortadissektion&#10;Lungemboli&#10;Pneumothorax"
+              placeholder={t("differentialsPlaceholder")}
               value={differentials}
               onChange={(e) => setDifferentials(e.target.value)}
               maxLength={MAX_DIFFERENTIALS}
@@ -171,7 +170,7 @@ export function DiagnosisModal({
               disabled={submitting}
             />
             <div className="flex items-center justify-between">
-              <p className="text-[11px] text-[#94A3B8]">En diagnos per rad</p>
+              <p className="text-[11px] text-[#94A3B8]">{t("oneDiagnosisPerLine")}</p>
               <p className="text-[11px] text-[#94A3B8]">
                 {differentials.length}/{MAX_DIFFERENTIALS}
               </p>
@@ -180,11 +179,11 @@ export function DiagnosisModal({
 
           <div className="space-y-2">
             <Label htmlFor="treatment">
-              Handläggningsplan <span className="text-red-500">*</span>
+              {t("treatmentLabel")} <span className="text-red-500">*</span>
             </Label>
             <Textarea
               id="treatment"
-              placeholder="Beskriv din föreslagna handläggning…"
+              placeholder={t("treatmentPlaceholder")}
               value={treatmentPlan}
               onChange={(e) => setTreatmentPlan(e.target.value)}
               maxLength={MAX_TREATMENT}
@@ -197,10 +196,10 @@ export function DiagnosisModal({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="reasoning">Kliniskt resonemang (valfritt)</Label>
+            <Label htmlFor="reasoning">{t("reasoningLabel")}</Label>
             <Textarea
               id="reasoning"
-              placeholder="Motivera kort varför du landar i din primära diagnos…"
+              placeholder={t("reasoningPlaceholder")}
               value={reasoning}
               onChange={(e) => setReasoning(e.target.value)}
               maxLength={MAX_REASONING}
@@ -215,10 +214,10 @@ export function DiagnosisModal({
 
         <DialogFooter className="shrink-0">
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>
-            Avbryt
+            {t("cancel")}
           </Button>
           <Button onClick={handleSubmit} disabled={!isValid || submitting}>
-            {submitting ? "Skickar…" : "Lämna in och få feedback"}
+            {submitting ? t("submitting") : t("submit")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,10 +1,12 @@
+import { getTranslations } from "next-intl/server";
 import { TopBar } from "@/components/dashboard/TopBar";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export default function EvaluationDetailLoading() {
+export default async function EvaluationDetailLoading() {
+  const t = await getTranslations("dashboard.evaluationPage");
   return (
     <>
-      <TopBar title="Utvärdering" />
+      <TopBar title={t("pageTitle")} />
       <div className="p-6 md:p-10 max-w-[1000px] mx-auto w-full space-y-6">
         <Skeleton className="h-3.5 w-40 rounded-lg" />
 

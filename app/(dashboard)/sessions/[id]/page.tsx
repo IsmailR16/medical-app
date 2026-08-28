@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect, notFound } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
+import { getTranslations } from "next-intl/server";
 import { getSessionWithMessages } from "@/lib/db/dashboard";
 import { TopBar } from "@/components/dashboard/TopBar";
 import { ChatComposer } from "@/components/dashboard/ChatComposer";
@@ -9,9 +10,10 @@ import { InvestigationPanel } from "@/components/dashboard/InvestigationPanel";
 import { SessionFeedback } from "@/components/dashboard/SessionFeedback";
 import { CaseDisclaimerModal } from "@/components/dashboard/CaseDisclaimerModal";
 
-export const metadata: Metadata = {
-  title: "Session",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("dashboard.sessionHeader");
+  return { title: t("pageTitle") };
+}
 
 interface SessionPageProps {
   params: Promise<{ id: string }>;

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { ArrowRight, Calendar, Clock, Loader2, Stethoscope } from "lucide-react";
 import toast from "react-hot-toast";
+import { useLocale, useTranslations } from "next-intl";
 
 import type { SessionListItem } from "@/lib/db/dashboard";
 import { SessionStatusBadge } from "@/components/dashboard/SessionStatusBadge";
@@ -17,6 +18,8 @@ interface SessionsListProps {
 }
 
 export function SessionsList({ initialSessions, initialNextCursor }: SessionsListProps) {
+  const t = useTranslations("dashboard.sessionsList");
+  const locale = useLocale();
   const [sessions, setSessions] = useState<SessionListItem[]>(initialSessions);
   const [cursor, setCursor] = useState<string | null>(initialNextCursor);
   const [pending, startTransition] = useTransition();
@@ -29,7 +32,7 @@ export function SessionsList({ initialSessions, initialNextCursor }: SessionsLis
         setSessions((prev) => [...prev, ...page.sessions]);
         setCursor(page.nextCursor);
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Kunde inte ladda fler sessioner.");
+        toast.error(err instanceof Error ? err.message : t("loadMoreFailed"));
       }
     });
   }
@@ -40,15 +43,15 @@ export function SessionsList({ initialSessions, initialNextCursor }: SessionsLis
         <div className="w-14 h-14 rounded-2xl bg-[#457b9d]/[0.06] flex items-center justify-center mx-auto mb-4">
           <Stethoscope className="w-6 h-6 text-[#94A3B8]" strokeWidth={1.5} />
         </div>
-        <p className="text-[15px] font-medium text-[#1d3557] mb-1">Inga sessioner ännu</p>
+        <p className="text-[15px] font-medium text-[#1d3557] mb-1">{t("noSessionsYet")}</p>
         <p className="text-[13px] text-[#94A3B8] mb-6">
-          Starta ditt första patientfall för att börja träna!
+          {t("startFirstCaseBody")}
         </p>
         <Link
           href="/cases"
           className="inline-block px-5 py-2.5 bg-[#457b9d] text-white text-[13px] font-semibold rounded-xl transition-all duration-300 hover:bg-[#3a6781] active:scale-[0.98] shadow-[0_2px_8px_-2px_rgba(69,123,157,0.3)]"
         >
-          Starta ditt första fall
+          {t("startFirstCase")}
         </Link>
       </div>
     );
@@ -59,11 +62,11 @@ export function SessionsList({ initialSessions, initialNextCursor }: SessionsLis
       <div className="bg-white rounded-2xl border border-[#1d3557]/[0.06] shadow-[0_2px_8px_-4px_rgba(29,53,87,0.06)]">
         {/* Table Header */}
         <div className="hidden md:grid grid-cols-[2fr_1fr_1fr_1fr_1fr_100px] gap-4 px-6 py-3 border-b border-[#1d3557]/[0.04] text-[11px] font-semibold text-[#94A3B8] uppercase tracking-[0.1em]">
-          <span>Patientfall</span>
-          <span>Datum</span>
-          <span>Tid</span>
-          <span>Betyg</span>
-          <span>Status</span>
+          <span>{t("headers.case")}</span>
+          <span>{t("headers.date")}</span>
+          <span>{t("headers.time")}</span>
+          <span>{t("headers.grade")}</span>
+          <span>{t("headers.status")}</span>
           <span />
         </div>
 
@@ -84,7 +87,7 @@ export function SessionsList({ initialSessions, initialNextCursor }: SessionsLis
               {/* Date */}
               <div className="flex items-center gap-1.5 text-[13px] text-[#94A3B8]">
                 <Calendar className="w-3.5 h-3.5" strokeWidth={1.5} />
-                {new Date(s.started_at).toLocaleDateString("sv-SE")}
+                {new Date(s.started_at).toLocaleDateString(locale === "sv" ? "sv-SE" : "en-US")}
               </div>
 
               {/* Duration */}
@@ -113,7 +116,7 @@ export function SessionsList({ initialSessions, initialNextCursor }: SessionsLis
                   href={s.status === "evaluated" ? `/evaluations/${s.id}` : `/sessions/${s.id}`}
                   className="px-3 md:px-4 py-2 bg-[#F9FAFB] border border-[#1d3557]/[0.06] text-[#1d3557] text-[12px] font-semibold rounded-xl hover:border-[#1d3557]/[0.12] hover:shadow-[0_2px_8px_-2px_rgba(29,53,87,0.08)] transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] whitespace-nowrap inline-flex items-center gap-1.5"
                 >
-                  {s.status === "evaluated" ? "Visa" : "Fortsätt"}
+                  {s.status === "evaluated" ? t("view") : t("continue")}
                   <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                 </Link>
                 <DeleteSessionButton
@@ -140,10 +143,10 @@ export function SessionsList({ initialSessions, initialNextCursor }: SessionsLis
             {pending ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2} />
-                Laddar…
+                {t("loading")}
               </>
             ) : (
-              "Visa fler"
+              t("loadMore")
             )}
           </button>
         </div>

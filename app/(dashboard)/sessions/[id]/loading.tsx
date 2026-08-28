@@ -1,10 +1,12 @@
+import { getTranslations } from "next-intl/server";
 import { TopBar } from "@/components/dashboard/TopBar";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export default function SessionDetailLoading() {
+export default async function SessionDetailLoading() {
+  const t = await getTranslations("dashboard.sessionHeader");
   return (
     <>
-      <TopBar title="Session" />
+      <TopBar title={t("pageTitle")} />
       <div className="p-6 md:p-10 w-full max-w-[1600px] mx-auto">
         <div className="mb-6 space-y-2">
           <div className="flex items-center gap-3">

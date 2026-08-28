@@ -8,10 +8,12 @@ import {
   Target,
   TrendingUp,
 } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = {
-  title: "Utvärderingar",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("dashboard.evaluationsPage");
+  return { title: t("pageTitle") };
+}
 
 import { getOrCreateUser } from "@/lib/auth/user";
 import { getEvaluationAggregates, getEvaluationsPage } from "@/lib/db/dashboard";
@@ -19,17 +21,12 @@ import { TopBar } from "@/components/dashboard/TopBar";
 import { FadeUp, Stagger, StaggerItem } from "@/components/dashboard/MotionWrappers";
 import { CategoryBars } from "@/components/dashboard/CategoryBars";
 import { EvaluationsList } from "@/components/dashboard/EvaluationsList";
-import { pctToGrade, getScoreLabel } from "@/lib/ui/scores";
-
-const AREA_LABELS: Record<string, string> = {
-  anamnes: "Anamnes",
-  undersokningar: "Undersökningar",
-  kommunikation: "Kommunikation",
-  klinisk_resonemang: "Kliniskt resonemang",
-  bedomning_och_atgard: "Bedömning & åtgärd",
-};
+import { pctToGrade, getScoreTier } from "@/lib/ui/scores";
 
 export default async function EvaluationsPage() {
+  const t = await getTranslations("dashboard.evaluationsPage");
+  const tArea = await getTranslations("dashboard.rubricAreas");
+  const tScore = await getTranslations("dashboard.scoreLabel");
   const user = await getOrCreateUser();
   if (!user) redirect("/sign-in");
 
@@ -43,7 +40,7 @@ export default async function EvaluationsPage() {
 
   // Map area key → label for UI
   const categoryData = rawCategoryData.map((c) => ({
-    category: AREA_LABELS[c.area] ?? c.area,
+    category: tArea.has(c.area) ? tArea(c.area) : c.area,
     score: c.score,
     trend: c.trend,
     trendUp: c.trendUp,
@@ -55,10 +52,10 @@ export default async function EvaluationsPage() {
       : "-";
 
   const stats = [
-    { label: "Genomförda fall", value: totalCases, icon: Target, iconBg: "bg-[#457b9d]/[0.06]", iconColor: "text-[#457b9d]", suffix: "totalt" },
-    { label: "Genomsnittligt betyg", value: pctToGrade(averagePct), icon: BarChart3, iconBg: "bg-emerald-50", iconColor: "text-emerald-600", suffix: "", isText: true },
-    { label: "Övningstid", value: `${totalHours}h`, icon: Clock, iconBg: "bg-[#457b9d]/[0.06]", iconColor: "text-[#457b9d]", suffix: "totalt" },
-    { label: "Bästa område", value: best, icon: Award, iconBg: "bg-amber-50", iconColor: "text-amber-600", suffix: "", isText: true },
+    { label: t("statCompletedCases"), value: totalCases, icon: Target, iconBg: "bg-[#457b9d]/[0.06]", iconColor: "text-[#457b9d]", suffix: t("statTotalSuffix") },
+    { label: t("statAverageGrade"), value: pctToGrade(averagePct), icon: BarChart3, iconBg: "bg-emerald-50", iconColor: "text-emerald-600", suffix: "", isText: true },
+    { label: t("statPracticeTime"), value: `${totalHours}h`, icon: Clock, iconBg: "bg-[#457b9d]/[0.06]", iconColor: "text-[#457b9d]", suffix: t("statTotalSuffix") },
+    { label: t("statBestArea"), value: best, icon: Award, iconBg: "bg-amber-50", iconColor: "text-amber-600", suffix: "", isText: true },
   ];
 
   /* ---- Recommendations ---- */
@@ -68,15 +65,15 @@ export default async function EvaluationsPage() {
 
   return (
     <>
-      <TopBar title="Utvärderingar" />
+      <TopBar title={t("pageTitle")} />
       <div className="p-6 md:p-10 max-w-[1400px] mx-auto w-full">
         {/* Header */}
         <FadeUp className="mb-8">
           <h1 className="text-2xl md:text-3xl font-extrabold text-[#1d3557] tracking-tight">
-            Resultat &amp; Utvärderingar
+            {t("heading")}
           </h1>
           <p className="text-[15px] text-[#94A3B8] mt-1">
-            Översikt över dina genomförda fall och prestationer
+            {t("subtitle")}
           </p>
         </FadeUp>
 
@@ -118,7 +115,7 @@ export default async function EvaluationsPage() {
                         <Award className="w-5 h-5 text-[#a8dadc]" strokeWidth={1.5} />
                       </div>
                       <h2 className="text-xl font-bold text-white tracking-tight">
-                        Övergripande prestation
+                        {t("overallPerformance")}
                       </h2>
                     </div>
                     <div className="flex items-baseline gap-2 mb-2">
@@ -126,7 +123,7 @@ export default async function EvaluationsPage() {
                         {pctToGrade(averagePct)}
                       </span>
                     </div>
-                    <p className="text-[14px] text-white/40">Genomsnittligt betyg över dina fall</p>
+                    <p className="text-[14px] text-white/40">{t("averageGradeCaption")}</p>
                   </div>
                   <div className="hidden lg:flex items-center justify-center">
                     <div className="w-36 h-36 bg-white/[0.04] rounded-full border border-white/[0.06] flex items-center justify-center">
@@ -144,7 +141,7 @@ export default async function EvaluationsPage() {
           <FadeUp delay={0.28} className="bg-white rounded-2xl border border-[#1d3557]/[0.06] shadow-[0_2px_8px_-4px_rgba(29,53,87,0.06)] mb-8">
             <div className="px-6 py-5 border-b border-[#1d3557]/[0.04]">
               <h2 className="text-lg font-bold text-[#1d3557] tracking-tight">
-                Prestation per kategori
+                {t("performanceByCategory")}
               </h2>
             </div>
             <CategoryBars categories={categoryData} />
@@ -155,26 +152,32 @@ export default async function EvaluationsPage() {
         {totalCases > 0 && (
           <FadeUp delay={0.34} className="bg-white rounded-2xl border border-[#1d3557]/[0.06] shadow-[0_2px_8px_-4px_rgba(29,53,87,0.06)] mb-8">
             <div className="px-6 py-5 border-b border-[#1d3557]/[0.04]">
-              <h2 className="text-lg font-bold text-[#1d3557] tracking-tight">Rekommendationer</h2>
+              <h2 className="text-lg font-bold text-[#1d3557] tracking-tight">{t("recommendations")}</h2>
             </div>
             <div className="p-6 space-y-3">
               {weakest && weakest.score < 80 && (
                 <div className="p-4 bg-[#e63946]/[0.03] border border-[#e63946]/[0.08] rounded-xl">
                   <h3 className="text-[14px] font-semibold text-[#1d3557] mb-1">
-                    Fokusera på {weakest.category.toLowerCase()}
+                    {t("focusOn", { category: weakest.category.toLowerCase() })}
                   </h3>
                   <p className="text-[13px] text-[#64748B] leading-relaxed">
-                    Din prestation inom {weakest.category.toLowerCase()} bedöms som {getScoreLabel(weakest.score).toLowerCase()}. Överväg att gå igenom fall som fokuserar på detta färdighetsområde.
+                    {t("focusOnBody", {
+                      category: weakest.category.toLowerCase(),
+                      label: tScore(getScoreTier(weakest.score)).toLowerCase(),
+                    })}
                   </p>
                 </div>
               )}
               {strongest && strongest.score > 0 && (
                 <div className="p-4 bg-emerald-50/50 border border-emerald-200/30 rounded-xl">
                   <h3 className="text-[14px] font-semibold text-[#1d3557] mb-1">
-                    Bra framsteg inom {strongest.category.toLowerCase()}
+                    {t("goodProgressIn", { category: strongest.category.toLowerCase() })}
                   </h3>
                   <p className="text-[13px] text-[#64748B] leading-relaxed">
-                    Du presterar starkast inom {strongest.category.toLowerCase()} och bedöms som {getScoreLabel(strongest.score).toLowerCase()}. Fortsätt träna för att behålla denna nivå.
+                    {t("goodProgressInBody", {
+                      category: strongest.category.toLowerCase(),
+                      label: tScore(getScoreTier(strongest.score)).toLowerCase(),
+                    })}
                   </p>
                 </div>
               )}
@@ -195,16 +198,16 @@ export default async function EvaluationsPage() {
                 <TrendingUp className="w-6 h-6 text-[#94A3B8]" strokeWidth={1.5} />
               </div>
               <p className="text-[15px] font-medium text-[#1d3557] mb-1">
-                Inga utvärderingar än
+                {t("noEvaluationsYet")}
               </p>
               <p className="text-[13px] text-[#94A3B8] mb-6 max-w-sm mx-auto">
-                Genomför ditt första fall för att se dina resultat och utvärderingar här.
+                {t("noEvaluationsYetBody")}
               </p>
               <Link
                 href="/cases"
                 className="inline-block px-5 py-2.5 bg-[#457b9d] text-white text-[13px] font-semibold rounded-xl transition-all duration-300 hover:bg-[#3a6781] active:scale-[0.98] shadow-[0_2px_8px_-2px_rgba(69,123,157,0.3)]"
               >
-                Börja öva
+                {t("startPracticing")}
               </Link>
             </div>
           )}

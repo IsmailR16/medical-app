@@ -2,6 +2,7 @@
 
 import { useState, useRef } from "react";
 import toast from "react-hot-toast";
+import { useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
 import { UNIVERSITIES, STUDY_TERMS } from "@/lib/study-options";
 
@@ -15,6 +16,7 @@ const selectClass =
 
 /** Editable study info (university + term). Persists via PATCH /api/users/me. */
 export function StudyInfoForm({ initialUniversity, initialTerm }: StudyInfoFormProps) {
+  const t = useTranslations("dashboard.studyInfoForm");
   const [university, setUniversity] = useState(initialUniversity);
   const [term, setTerm] = useState(initialTerm);
   // Baseline to detect unsaved changes; updated after a successful save.
@@ -29,7 +31,7 @@ export function StudyInfoForm({ initialUniversity, initialTerm }: StudyInfoFormP
     if (inflightRef.current || !dirty) return;
     inflightRef.current = true;
     setSaving(true);
-    const toastId = toast.loading("Sparar...");
+    const toastId = toast.loading(t("savingToast"));
     try {
       const res = await fetch("/api/users/me", {
         method: "PATCH",
@@ -41,13 +43,13 @@ export function StudyInfoForm({ initialUniversity, initialTerm }: StudyInfoFormP
       });
       if (!res.ok) {
         const body = await res.json().catch(() => null);
-        throw new Error(body?.error ?? "Kunde inte spara.");
+        throw new Error(body?.error ?? t("saveFailedError"));
       }
-      toast.success("Studieinformation sparad.", { id: toastId });
+      toast.success(t("savedToast"), { id: toastId });
       setSavedUniversity(university);
       setSavedTerm(term);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Något gick fel.", {
+      toast.error(err instanceof Error ? err.message : t("genericError"), {
         id: toastId,
       });
     } finally {
@@ -61,7 +63,7 @@ export function StudyInfoForm({ initialUniversity, initialTerm }: StudyInfoFormP
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
           <label className="block text-[10px] font-semibold text-[#94A3B8] uppercase tracking-[0.1em] mb-1.5">
-            Universitet
+            {t("universityLabel")}
           </label>
           <select
             value={university}
@@ -69,7 +71,7 @@ export function StudyInfoForm({ initialUniversity, initialTerm }: StudyInfoFormP
             disabled={saving}
             className={selectClass}
           >
-            <option value="">Välj universitet…</option>
+            <option value="">{t("selectUniversityPlaceholder")}</option>
             {UNIVERSITIES.map((u) => (
               <option key={u} value={u}>
                 {u}
@@ -79,7 +81,7 @@ export function StudyInfoForm({ initialUniversity, initialTerm }: StudyInfoFormP
         </div>
         <div>
           <label className="block text-[10px] font-semibold text-[#94A3B8] uppercase tracking-[0.1em] mb-1.5">
-            Termin
+            {t("termLabel")}
           </label>
           <select
             value={term}
@@ -87,7 +89,7 @@ export function StudyInfoForm({ initialUniversity, initialTerm }: StudyInfoFormP
             disabled={saving}
             className={selectClass}
           >
-            <option value="">Välj termin…</option>
+            <option value="">{t("selectTermPlaceholder")}</option>
             {STUDY_TERMS.map((t) => (
               <option key={t} value={t}>
                 {t}
@@ -106,10 +108,10 @@ export function StudyInfoForm({ initialUniversity, initialTerm }: StudyInfoFormP
           {saving ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2} />
-              Sparar...
+              {t("saving")}
             </>
           ) : (
-            "Spara"
+            t("save")
           )}
         </button>
       </div>

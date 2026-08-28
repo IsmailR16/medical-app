@@ -1,10 +1,12 @@
 {
   "privacyPolicy": {
     "title": "Privacy Policy",
+    "metaDescription": "How Diagnostika handles your personal data — contact details, retention periods, GDPR rights.",
     "fallback": "# Privacy Policy\n\n*This page will be filled in before public launch. Until then, contact privacy@diagnostika.se with questions.*"
   },
   "termsOfService": {
     "title": "Terms of Service",
+    "metaDescription": "Diagnostika's terms of service — what you may and may not do on the platform.",
     "fallback": "# Terms of Service\n\n*This page will be filled in before public launch. Until then, contact privacy@diagnostika.se with questions.*"
   }
 }

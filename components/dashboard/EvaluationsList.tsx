@@ -4,21 +4,22 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { Calendar, ChevronRight, Clock, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
+import { useLocale, useTranslations } from "next-intl";
 
 import type { EvaluationListItem } from "@/lib/db/dashboard";
 import {
   getGradeBadgeStyle,
   getGradeCircleStyle,
-  getScoreLabel,
+  getScoreTier,
 } from "@/lib/ui/scores";
 import { loadMoreEvaluations } from "@/app/(dashboard)/evaluations/actions";
 
-const RUBRIC_AREAS = [
-  { key: "anamnes", label: "Anamnes" },
-  { key: "undersokningar", label: "Undersökningar" },
-  { key: "kommunikation", label: "Kommunikation" },
-  { key: "klinisk_resonemang", label: "Kliniskt resonemang" },
-  { key: "bedomning_och_atgard", label: "Bedömning & åtgärd" },
+const RUBRIC_AREA_KEYS = [
+  "anamnes",
+  "undersokningar",
+  "kommunikation",
+  "klinisk_resonemang",
+  "bedomning_och_atgard",
 ] as const;
 
 function areaScore(ev: EvaluationListItem, areaKey: string): number {
@@ -35,6 +36,10 @@ export function EvaluationsList({
   initialEvaluations,
   initialNextCursor,
 }: EvaluationsListProps) {
+  const t = useTranslations("dashboard.evaluationsList");
+  const tArea = useTranslations("dashboard.rubricAreas");
+  const tScore = useTranslations("dashboard.scoreLabel");
+  const locale = useLocale();
   const [evaluations, setEvaluations] = useState<EvaluationListItem[]>(initialEvaluations);
   const [cursor, setCursor] = useState<string | null>(initialNextCursor);
   const [pending, startTransition] = useTransition();
@@ -47,7 +52,7 @@ export function EvaluationsList({
         setEvaluations((prev) => [...prev, ...page.evaluations]);
         setCursor(page.nextCursor);
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Kunde inte ladda fler utvärderingar.");
+        toast.error(err instanceof Error ? err.message : t("loadMoreFailed"));
       }
     });
   }
@@ -55,7 +60,7 @@ export function EvaluationsList({
   return (
     <>
       <h2 className="text-lg font-bold text-[#1d3557] tracking-tight mb-4">
-        Alla utvärderingar
+        {t("heading")}
       </h2>
 
       <div className="space-y-3">
@@ -89,7 +94,7 @@ export function EvaluationsList({
                       </span>
                       <span className="flex items-center gap-1">
                         <Calendar className="w-3.5 h-3.5" strokeWidth={1.5} />
-                        {new Date(ev.started_at).toLocaleDateString("sv-SE")}
+                        {new Date(ev.started_at).toLocaleDateString(locale === "sv" ? "sv-SE" : "en-US")}
                       </span>
                       {ev.duration_min !== null && (
                         <span className="flex items-center gap-1">
@@ -108,11 +113,11 @@ export function EvaluationsList({
 
                 {/* Mini Score Breakdown — top 4 rubric areas */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  {RUBRIC_AREAS.slice(0, 4).map(({ key, label }) => (
+                  {RUBRIC_AREA_KEYS.slice(0, 4).map((key) => (
                     <div key={key}>
-                      <p className="text-[11px] text-[#94A3B8] mb-0.5">{label}</p>
+                      <p className="text-[11px] text-[#94A3B8] mb-0.5">{tArea(key)}</p>
                       <p className="text-[14px] font-bold text-[#1d3557]">
-                        {getScoreLabel(areaScore(ev, key))}
+                        {tScore(getScoreTier(areaScore(ev, key)))}
                       </p>
                     </div>
                   ))}
@@ -125,7 +130,7 @@ export function EvaluationsList({
                   href={`/evaluations/${ev.session_id}`}
                   className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#F9FAFB] border border-[#1d3557]/[0.06] text-[#1d3557] text-[12px] font-semibold rounded-xl hover:border-[#1d3557]/[0.12] hover:shadow-[0_2px_8px_-2px_rgba(29,53,87,0.08)] transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] whitespace-nowrap"
                 >
-                  Se detaljer
+                  {t("viewDetails")}
                   <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                 </Link>
               </div>
@@ -145,10 +150,10 @@ export function EvaluationsList({
             {pending ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2} />
-                Laddar…
+                {t("loading")}
               </>
             ) : (
-              "Visa fler"
+              t("loadMore")
             )}
           </button>
         </div>

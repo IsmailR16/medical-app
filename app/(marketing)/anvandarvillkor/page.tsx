@@ -4,11 +4,10 @@ import path from "node:path";
 import { getLocale, getTranslations } from "next-intl/server";
 import { LegalDoc } from "@/components/marketing/LegalDoc";
 
-export const metadata: Metadata = {
-  title: "Användarvillkor",
-  description:
-    "Diagnostikas användarvillkor — vad du får och inte får göra på plattformen.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("legal.termsOfService");
+  return { title: t("title"), description: t("metaDescription") };
+}
 
 // NOTE: the English document (docs/legal/terms-of-service.en.md) is an
 // AI-drafted translation of the Swedish original. It has not had legal

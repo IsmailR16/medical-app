@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { currentUser } from "@clerk/nextjs/server";
 import { AlertTriangle, Lock, Bell, Globe, Moon, GraduationCap } from "lucide-react";
+import { getTranslations, getLocale } from "next-intl/server";
 
-export const metadata: Metadata = {
-  title: "Inställningar",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("dashboard.settingsPage");
+  return { title: t("pageTitle") };
+}
 
 import { getOrCreateUser } from "@/lib/auth/user";
 import SettingsActions from "./settings-actions";
@@ -14,6 +16,8 @@ import { TopBar } from "@/components/dashboard/TopBar";
 import { FadeUp } from "@/components/dashboard/MotionWrappers";
 
 export default async function SettingsPage() {
+  const t = await getTranslations("dashboard.settingsPage");
+  const locale = await getLocale();
   const clerkUser = await currentUser();
   if (!clerkUser) redirect("/sign-in");
 
@@ -22,7 +26,7 @@ export default async function SettingsPage() {
   const email = clerkUser.emailAddresses[0]?.emailAddress ?? "";
   const fullName =
     [clerkUser.firstName, clerkUser.lastName].filter(Boolean).join(" ") ||
-    "Användare";
+    t("defaultUserName");
   const initials = fullName
     .split(" ")
     .map((n) => n[0])
@@ -32,15 +36,15 @@ export default async function SettingsPage() {
 
   return (
     <>
-      <TopBar title="Inställningar" />
+      <TopBar title={t("pageTitle")} />
       <div className="p-6 md:p-10 max-w-[1400px] mx-auto w-full">
         {/* Header */}
         <FadeUp className="mb-8">
           <h1 className="text-2xl md:text-3xl font-extrabold text-[#1d3557] tracking-tight">
-            Inställningar
+            {t("pageTitle")}
           </h1>
           <p className="text-[15px] text-[#94A3B8] mt-1">
-            Hantera ditt konto och preferenser
+            {t("subtitle")}
           </p>
         </FadeUp>
 
@@ -48,10 +52,10 @@ export default async function SettingsPage() {
         <FadeUp delay={0.08} className="bg-white rounded-2xl border border-[#1d3557]/[0.06] shadow-[0_2px_8px_-4px_rgba(29,53,87,0.06)] mb-6">
           <div className="px-6 py-5 border-b border-[#1d3557]/[0.04]">
             <h2 className="text-lg font-bold text-[#1d3557] tracking-tight">
-              Profil
+              {t("profileHeading")}
             </h2>
             <p className="text-[13px] text-[#94A3B8] mt-1">
-              Din profilinformation hanteras via Clerk
+              {t("profileSubtitle")}
             </p>
           </div>
 
@@ -75,9 +79,11 @@ export default async function SettingsPage() {
                 </h3>
                 <p className="text-[13px] text-[#94A3B8]">{email}</p>
                 <span className="inline-flex items-center px-2 py-0.5 mt-1.5 text-[10px] font-semibold bg-[#457b9d]/[0.06] text-[#457b9d] rounded-md">
-                  {(appUser?.plan ?? "free").charAt(0).toUpperCase() +
-                    (appUser?.plan ?? "free").slice(1)}
-                  -Plan
+                  {t("planBadge", {
+                    plan:
+                      (appUser?.plan ?? "free").charAt(0).toUpperCase() +
+                      (appUser?.plan ?? "free").slice(1),
+                  })}
                 </span>
               </div>
             </div>
@@ -86,13 +92,13 @@ export default async function SettingsPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
               <div>
                 <label className="block text-[10px] font-semibold text-[#94A3B8] uppercase tracking-[0.1em] mb-1.5">
-                  Förnamn
+                  {t("firstNameLabel")}
                 </label>
                 <p className="text-[13px] font-medium text-[#1d3557]">
                   {clerkUser.firstName ?? "—"}
                 </p>
                 <label className="block text-[10px] font-semibold text-[#94A3B8] uppercase tracking-[0.1em] mb-1.5 mt-4">
-                  E-post
+                  {t("emailLabel")}
                 </label>
                 <p className="text-[13px] font-medium text-[#457b9d]">
                   {email}
@@ -100,24 +106,23 @@ export default async function SettingsPage() {
               </div>
               <div>
                 <label className="block text-[10px] font-semibold text-[#94A3B8] uppercase tracking-[0.1em] mb-1.5">
-                  Efternamn
+                  {t("lastNameLabel")}
                 </label>
                 <p className="text-[13px] font-medium text-[#1d3557]">
                   {clerkUser.lastName ?? "—"}
                 </p>
                 <label className="block text-[10px] font-semibold text-[#94A3B8] uppercase tracking-[0.1em] mb-1.5 mt-4">
-                  Konto skapat
+                  {t("accountCreatedLabel")}
                 </label>
                 <p className="text-[13px] font-medium text-[#1d3557]">
-                  {new Date(clerkUser.createdAt).toLocaleDateString("sv-SE")}
+                  {new Date(clerkUser.createdAt).toLocaleDateString(locale === "sv" ? "sv-SE" : "en-US")}
                 </p>
               </div>
             </div>
 
             <div className="pt-4 border-t border-[#1d3557]/[0.04]">
               <p className="text-[13px] text-[#94A3B8] mb-4">
-                Vill du ändra namn, e-post eller lösenord? Använd knappen nedan
-                för att öppna kontoinställningarna.
+                {t("editAccountBody")}
               </p>
               <SettingsActions />
             </div>
@@ -130,10 +135,10 @@ export default async function SettingsPage() {
             <GraduationCap className="w-[18px] h-[18px] text-[#457b9d]" strokeWidth={1.5} />
             <div>
               <h2 className="text-lg font-bold text-[#1d3557] tracking-tight">
-                Studieinformation
+                {t("studyInfoHeading")}
               </h2>
               <p className="text-[13px] text-[#94A3B8] mt-0.5">
-                Hjälper oss förstå vilka som använder Diagnostika (valfritt)
+                {t("studyInfoSubtitle")}
               </p>
             </div>
           </div>
@@ -256,17 +261,17 @@ export default async function SettingsPage() {
               strokeWidth={1.5}
             />
             <h2 className="text-lg font-bold text-[#e63946] tracking-tight">
-              Farlig zon
+              {t("dangerZoneHeading")}
             </h2>
           </div>
           <div className="p-6">
             <div className="flex items-center justify-between p-4 bg-[#e63946]/[0.02] rounded-xl border border-[#e63946]/[0.06]">
               <div>
                 <p className="text-[14px] font-semibold text-[#1d3557]">
-                  Radera konto
+                  {t("deleteAccountLabel")}
                 </p>
                 <p className="text-[13px] text-[#94A3B8]">
-                  Permanent radera ditt konto och all din data. Kan inte ångras.
+                  {t("deleteAccountBody")}
                 </p>
               </div>
               <SettingsActions deleteMode />

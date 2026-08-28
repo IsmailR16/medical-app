@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Check, Zap } from "lucide-react";
+import { getTranslations, getLocale } from "next-intl/server";
 
-export const metadata: Metadata = {
-  title: "Fakturering",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("dashboard.billingPage");
+  return { title: t("pageTitle") };
+}
 
 import { FREE_LIMIT, BETA_MODE } from "@/lib/plans";
 import { getOrCreateUser } from "@/lib/auth/user";
@@ -15,6 +17,8 @@ import { TopBar } from "@/components/dashboard/TopBar";
 import { FadeUp } from "@/components/dashboard/MotionWrappers";
 
 export default async function BillingPage() {
+  const t = await getTranslations("dashboard.billingPage");
+  const locale = await getLocale();
   const user = await getOrCreateUser();
   if (!user) redirect("/sign-in");
 
@@ -24,14 +28,14 @@ export default async function BillingPage() {
   if (BETA_MODE) {
     return (
       <>
-        <TopBar title="Fakturering" />
+        <TopBar title={t("pageTitle")} />
         <div className="p-6 md:p-10 max-w-[1400px] mx-auto w-full">
           <FadeUp className="mb-8">
             <h1 className="text-2xl md:text-3xl font-extrabold text-[#1d3557] tracking-tight">
-              Fakturering
+              {t("pageTitle")}
             </h1>
             <p className="text-[15px] text-[#94A3B8] mt-1">
-              Allt är gratis under betan — ingen betalning krävs.
+              {t("betaSubtitle")}
             </p>
           </FadeUp>
 
@@ -39,30 +43,29 @@ export default async function BillingPage() {
             <div className="px-6 py-5 border-b border-[#1d3557]/[0.04] flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-bold text-[#1d3557] tracking-tight">
-                  Helt gratis under betan
+                  {t("betaCardHeading")}
                 </h2>
                 <p className="text-[13px] text-[#94A3B8] mt-0.5">
-                  Du har full tillgång utan kostnad medan vi bygger
-                  Diagnostika tillsammans med tidiga användare.
+                  {t("betaCardBody")}
                 </p>
               </div>
               <div className="flex items-center gap-2 px-3 py-1.5 bg-[#457b9d]/[0.06] text-[#457b9d] rounded-lg text-[12px] font-semibold">
                 <Zap className="w-3.5 h-3.5" strokeWidth={1.5} />
-                Beta
+                {t("betaBadge")}
               </div>
             </div>
 
             <div className="p-6">
               <h3 className="text-[13px] font-bold text-[#1d3557] mb-3">
-                Ingår just nu:
+                {t("includedNow")}
               </h3>
               <ul className="space-y-2.5">
                 {[
-                  "Obegränsad träning på alla patientfall",
-                  "Full AI-feedback per OSCE-rubrikområde",
-                  "Tillgång till alla specialiteter",
-                  "Sessionshistorik och utvärderingar",
-                  "Inga betalningar, inget kort krävs",
+                  t("betaFeature1"),
+                  t("betaFeature2"),
+                  t("betaFeature3"),
+                  t("betaFeature4"),
+                  t("betaFeature5"),
                 ].map((item) => (
                   <li
                     key={item}
@@ -76,8 +79,7 @@ export default async function BillingPage() {
                 ))}
               </ul>
               <p className="text-[12px] text-[#94A3B8] mt-5 pt-5 border-t border-[#1d3557]/[0.04]">
-                Betalda planer kan introduceras längre fram. Du kommer att få
-                veta i god tid innan något ändras — inget debiteras under betan.
+                {t("betaFooter")}
               </p>
             </div>
           </FadeUp>
@@ -94,15 +96,15 @@ export default async function BillingPage() {
 
   return (
     <>
-      <TopBar title="Fakturering" />
+      <TopBar title={t("pageTitle")} />
       <div className="p-6 md:p-10 max-w-[1400px] mx-auto w-full">
         {/* Header */}
         <FadeUp className="mb-8">
           <h1 className="text-2xl md:text-3xl font-extrabold text-[#1d3557] tracking-tight">
-            Fakturering
+            {t("pageTitle")}
           </h1>
           <p className="text-[15px] text-[#94A3B8] mt-1">
-            Hantera din prenumeration och betalningsmetoder
+            {t("subtitle")}
           </p>
         </FadeUp>
 
@@ -111,12 +113,15 @@ export default async function BillingPage() {
           <div className="px-6 py-5 border-b border-[#1d3557]/[0.04] flex items-center justify-between">
             <div>
               <h2 className="text-lg font-bold text-[#1d3557] tracking-tight">
-                Nuvarande plan
+                {t("currentPlan")}
               </h2>
               <p className="text-[13px] text-[#94A3B8] mt-0.5">
-                Du är för närvarande på{" "}
-                <span className="font-semibold capitalize text-[#1d3557]">{user.plan}</span>
-                -planen
+                {t.rich("currentlyOnPlan", {
+                  plan: user.plan,
+                  planTag: (chunks) => (
+                    <span className="font-semibold capitalize text-[#1d3557]">{chunks}</span>
+                  ),
+                })}
               </p>
             </div>
             <div className="flex items-center gap-2 px-3 py-1.5 bg-[#457b9d]/[0.06] text-[#457b9d] rounded-lg text-[12px] font-semibold">
@@ -131,10 +136,10 @@ export default async function BillingPage() {
               <div className="mb-6">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[13px] font-semibold text-[#1d3557]">
-                    Månadsanvändning
+                    {t("monthlyUsage")}
                   </span>
                   <span className="text-[13px] text-[#94A3B8]">
-                    {usedCases} av {totalCases} fall använda
+                    {t("casesUsed", { used: usedCases, total: totalCases })}
                   </span>
                 </div>
                 <div className="h-2 w-full overflow-hidden rounded-full bg-[#1d3557]/[0.04]">
@@ -144,7 +149,7 @@ export default async function BillingPage() {
                   />
                 </div>
                 <p className="text-[11px] text-[#94A3B8] mt-2">
-                  Återställs den 1:a varje månad &bull; Period: {currentPeriod()}
+                  {t("resetsNote", { period: currentPeriod() })}
                 </p>
               </div>
             )}
@@ -154,17 +159,17 @@ export default async function BillingPage() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
                 {[
                   {
-                    label: "Nästa faktureringsdatum",
+                    label: t("nextBillingDate"),
                     value: user.current_period_end
-                      ? new Date(user.current_period_end).toLocaleDateString("sv-SE", { day: "numeric", month: "long", year: "numeric" })
+                      ? new Date(user.current_period_end).toLocaleDateString(locale === "sv" ? "sv-SE" : "en-US", { day: "numeric", month: "long", year: "numeric" })
                       : "—",
                   },
                   {
-                    label: "Fall denna månad",
-                    value: `${usedCases} (obegränsade)`,
+                    label: t("casesThisMonth"),
+                    value: t("casesThisMonthValue", { count: usedCases }),
                   },
                   {
-                    label: "Period",
+                    label: t("period"),
                     value: currentPeriod(),
                   },
                 ].map((item) => (
@@ -183,14 +188,14 @@ export default async function BillingPage() {
             {/* Plan features */}
             <div className="pt-5 border-t border-[#1d3557]/[0.04]">
               <h3 className="text-[13px] font-bold text-[#1d3557] mb-3">
-                Din plan inkluderar:
+                {t("planIncludes")}
               </h3>
               <ul className="space-y-2.5">
                 {[
-                  `${isPro ? "Obegränsade" : `${FREE_LIMIT}`} patientfall per månad`,
-                  `${isPro ? "Avancerad" : "Grundläggande"} AI-feedback`,
-                  "Tillgång till alla specialiteter",
-                  "Sessionshistorik",
+                  isPro ? t("featureCasesUnlimited") : t("featureCasesLimited", { limit: FREE_LIMIT }),
+                  isPro ? t("featureAiFeedbackAdvanced") : t("featureAiFeedbackBasic"),
+                  t("featureAllSpecialties"),
+                  t("featureSessionHistory"),
                 ].map((item) => (
                   <li key={item} className="flex items-center gap-2.5 text-[13px] text-[#1d3557]">
                     <div className="w-5 h-5 rounded-lg bg-[#457b9d]/[0.06] flex items-center justify-center flex-shrink-0">
@@ -219,22 +224,13 @@ export default async function BillingPage() {
         {/* FAQ */}
         <FadeUp delay={0.24} className="bg-white rounded-2xl border border-[#1d3557]/[0.06] shadow-[0_2px_8px_-4px_rgba(29,53,87,0.06)] p-6 md:p-8">
           <h2 className="text-lg font-bold text-[#1d3557] tracking-tight mb-5">
-            Vanliga frågor
+            {t("faqHeading")}
           </h2>
           <div className="space-y-5">
             {[
-              {
-                q: "Kan jag avbryta när som helst?",
-                a: "Ja, du kan avbryta ditt Pro-abonnemang när som helst. Du behåller tillgång till Pro-funktioner till slutet av din betalda period.",
-              },
-              {
-                q: "Vilka betalningsmetoder accepteras?",
-                a: "Vi accepterar alla större kreditkort (Visa, Mastercard, American Express) samt Swish.",
-              },
-              {
-                q: "Får jag faktura?",
-                a: "Ja, du får automatiskt en faktura via e-post efter varje betalning.",
-              },
+              { q: t("faq1q"), a: t("faq1a") },
+              { q: t("faq2q"), a: t("faq2a") },
+              { q: t("faq3q"), a: t("faq3a") },
             ].map((faq) => (
               <div key={faq.q}>
                 <h4 className="text-[14px] font-bold text-[#1d3557] mb-1">

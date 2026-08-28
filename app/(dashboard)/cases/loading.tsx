@@ -1,10 +1,12 @@
+import { getTranslations } from "next-intl/server";
 import { TopBar } from "@/components/dashboard/TopBar";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export default function CasesLoading() {
+export default async function CasesLoading() {
+  const t = await getTranslations("dashboard.casesPage");
   return (
     <>
-      <TopBar title="Fallbibliotek" />
+      <TopBar title={t("pageTitle")} />
       <div className="p-6 md:p-10 max-w-[1400px] mx-auto w-full space-y-6">
         <div>
           <Skeleton className="h-7 w-36 mb-2 rounded-lg" />

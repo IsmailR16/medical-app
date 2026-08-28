@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { MessageCircle } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { FeedbackModal } from "./FeedbackModal";
 
 interface SessionFeedbackProps {
@@ -17,6 +18,7 @@ interface SessionFeedbackProps {
  * specific case is traceable in the feedback email.
  */
 export function SessionFeedback({ sessionId, caseTitle }: SessionFeedbackProps) {
+  const t = useTranslations("dashboard.sessionFeedback");
   const [open, setOpen] = useState(false);
 
   const context = `[Session] ${caseTitle} - session ${sessionId}`;
@@ -28,7 +30,7 @@ export function SessionFeedback({ sessionId, caseTitle }: SessionFeedbackProps) 
         className="group inline-flex items-center gap-1.5 px-1 text-[12px] text-[#94A3B8] hover:text-[#1d3557] transition-colors duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer"
       >
         <MessageCircle className="w-3.5 h-3.5" strokeWidth={1.5} />
-        Lämna återkoppling om det här caset
+        {t("cta")}
       </button>
 
       <FeedbackModal
@@ -36,9 +38,9 @@ export function SessionFeedback({ sessionId, caseTitle }: SessionFeedbackProps) 
         onClose={() => setOpen(false)}
         context={context}
         sessionId={sessionId}
-        placeholder="Vad fungerade bra eller dåligt i det här caset? Var patienten realistisk?"
-        title="Återkoppling på caset"
-        description="Berätta vad som funkade, vad som kändes orealistiskt eller vad du saknade i det här caset."
+        placeholder={t("placeholder")}
+        title={t("title")}
+        description={t("description")}
       />
     </>
   );

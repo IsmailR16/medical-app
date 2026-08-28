@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import toast from "react-hot-toast";
+import { useTranslations } from "next-intl";
 import {
   Activity,
   FlaskConical,
@@ -21,16 +22,17 @@ interface InvestigationPanelProps {
   sessionActive: boolean;
 }
 
-const SECTION_META: Record<OrderableSection, { title: string; icon: typeof Activity }> = {
-  vitals: { title: "Vitalparametrar", icon: Activity },
-  labs: { title: "Laboratorieprover", icon: FlaskConical },
-  imaging: { title: "Bilddiagnostik / EKG", icon: ImageIcon },
-  physical_exam: { title: "Status", icon: Stethoscope },
+const SECTION_META: Record<OrderableSection, { titleKey: string; icon: typeof Activity }> = {
+  vitals: { titleKey: "sectionVitals", icon: Activity },
+  labs: { titleKey: "sectionLabs", icon: FlaskConical },
+  imaging: { titleKey: "sectionImaging", icon: ImageIcon },
+  physical_exam: { titleKey: "sectionPhysicalExam", icon: Stethoscope },
 };
 
 const SECTION_ORDER: OrderableSection[] = ["vitals", "labs", "imaging", "physical_exam"];
 
 export function InvestigationPanel({ sessionId, orderables, sessionActive }: InvestigationPanelProps) {
+  const t = useTranslations("dashboard.investigationPanel");
   const [items, setItems] = useState<OrderableItem[]>(orderables);
   const [loadingKey, setLoadingKey] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState<Record<OrderableSection, boolean>>({
@@ -55,7 +57,7 @@ export function InvestigationPanel({ sessionId, orderables, sessionActive }: Inv
           body: JSON.stringify({ itemKey }),
         });
         const body = await res.json();
-        if (!res.ok) throw new Error(body?.error ?? "Kunde inte beställa undersökningen.");
+        if (!res.ok) throw new Error(body?.error ?? t("orderFailedError"));
 
         setItems((prev) =>
           prev.map((it) =>
@@ -70,12 +72,12 @@ export function InvestigationPanel({ sessionId, orderables, sessionActive }: Inv
           )
         );
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Något gick fel.");
+        toast.error(err instanceof Error ? err.message : t("genericError"));
       } finally {
         setLoadingKey(null);
       }
     },
-    [sessionId, sessionActive, loadingKey]
+    [sessionId, sessionActive, loadingKey, t]
   );
 
   const grouped: Record<OrderableSection, OrderableItem[]> = {
@@ -91,7 +93,7 @@ export function InvestigationPanel({ sessionId, orderables, sessionActive }: Inv
   if (!hasAny) {
     return (
       <div className="text-[13px] text-[#94A3B8] py-4">
-        Inga undersökningar tillgängliga för detta fall.
+        {t("noneAvailable")}
       </div>
     );
   }
@@ -99,16 +101,17 @@ export function InvestigationPanel({ sessionId, orderables, sessionActive }: Inv
   return (
     <div className="max-h-[600px] lg:max-h-none lg:h-full overflow-y-auto overscroll-contain [transform:translateZ(0)] space-y-4 pr-1 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#1d3557]/10 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb:hover]:bg-[#1d3557]/20">
       <div>
-        <h2 className="text-[14px] font-bold text-[#1d3557]">Undersökningar</h2>
+        <h2 className="text-[14px] font-bold text-[#1d3557]">{t("heading")}</h2>
         <p className="text-[12px] text-[#94A3B8] mt-1">
-          Klicka &quot;Beställ&quot; för att se resultatet
+          {t("subtitle")}
         </p>
       </div>
 
       {SECTION_ORDER.map((section) => {
         const list = grouped[section];
         if (list.length === 0) return null;
-        const { title, icon: Icon } = SECTION_META[section];
+        const { titleKey, icon: Icon } = SECTION_META[section];
+        const title = t(titleKey);
         const isCollapsed = collapsed[section];
         const orderedCount = list.filter((it) => it.revealed).length;
         return (
@@ -165,6 +168,7 @@ function OrderableRow({
   disabled: boolean;
   onOrder: () => void;
 }) {
+  const t = useTranslations("dashboard.investigationPanel");
   if (!item.revealed) {
     return (
       <div className="px-4 py-3 flex items-center justify-between gap-3">
@@ -177,10 +181,10 @@ function OrderableRow({
           {loading ? (
             <>
               <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={2} />
-              <span>Beställer…</span>
+              <span>{t("ordering")}</span>
             </>
           ) : (
-            <span>Beställ</span>
+            <span>{t("order")}</span>
           )}
         </button>
       </div>
@@ -193,7 +197,7 @@ function OrderableRow({
         <span className="text-[13px] text-[#1d3557] font-semibold">{item.label}</span>
         <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
           <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
-          Beställd
+          {t("ordered")}
         </span>
       </div>
       {item.sub_items && item.sub_items.length > 0 && (

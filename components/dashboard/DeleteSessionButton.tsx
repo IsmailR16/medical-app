@@ -3,6 +3,7 @@
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
+import { useTranslations } from "next-intl";
 import { Trash2, Loader2 } from "lucide-react";
 import {
   AlertDialog,
@@ -30,6 +31,7 @@ export function DeleteSessionButton({
   caseTitle,
   onDeleted,
 }: DeleteSessionButtonProps) {
+  const t = useTranslations("dashboard.deleteSession");
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -39,21 +41,21 @@ export function DeleteSessionButton({
     if (inflightRef.current) return;
     inflightRef.current = true;
     setDeleting(true);
-    const toastId = toast.loading("Raderar session...");
+    const toastId = toast.loading(t("deletingToast"));
     try {
       const res = await fetch(`/api/sessions/${sessionId}`, { method: "DELETE" });
       if (!res.ok) {
         const body = await res.json().catch(() => null);
-        throw new Error(body?.error ?? "Kunde inte radera sessionen.");
+        throw new Error(body?.error ?? t("deleteFailedError"));
       }
-      toast.success("Sessionen har raderats.", { id: toastId });
+      toast.success(t("deletedToast"), { id: toastId });
       // Drop the row from the client list immediately; refresh() only updates
       // the server-rendered stats cards, not this list's local state.
       onDeleted?.(sessionId);
       setOpen(false);
       router.refresh();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Något gick fel.", {
+      toast.error(err instanceof Error ? err.message : t("genericError"), {
         id: toastId,
       });
     } finally {
@@ -66,7 +68,7 @@ export function DeleteSessionButton({
     <AlertDialog open={open} onOpenChange={(o) => !deleting && setOpen(o)}>
       <AlertDialogTrigger asChild>
         <button
-          aria-label="Radera session"
+          aria-label={t("triggerLabel")}
           disabled={deleting}
           className="p-2 rounded-xl text-[#94A3B8] hover:text-rose-600 hover:bg-rose-50 transition-colors duration-200 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
         >
@@ -79,15 +81,16 @@ export function DeleteSessionButton({
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Radera session?</AlertDialogTitle>
+          <AlertDialogTitle>{t("dialogTitle")}</AlertDialogTitle>
           <AlertDialogDescription>
-            Sessionen <strong>&quot;{caseTitle}&quot;</strong> raderas permanent
-            inklusive chatthistorik och eventuell utvärdering. Detta kan inte
-            ångras.
+            {t.rich("dialogDescription", {
+              caseTitle,
+              strong: (chunks) => <strong>{chunks}</strong>,
+            })}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={deleting}>Avbryt</AlertDialogCancel>
+          <AlertDialogCancel disabled={deleting}>{t("cancel")}</AlertDialogCancel>
           <AlertDialogAction
             onClick={(e) => {
               e.preventDefault();
@@ -99,10 +102,10 @@ export function DeleteSessionButton({
             {deleting ? (
               <>
                 <Loader2 className="w-4 h-4 mr-1 animate-spin" />
-                Raderar...
+                {t("deleting")}
               </>
             ) : (
-              "Radera"
+              t("confirm")
             )}
           </AlertDialogAction>
         </AlertDialogFooter>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import toast from "react-hot-toast";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 
 interface BillingActionsProps {
@@ -10,6 +11,7 @@ interface BillingActionsProps {
 }
 
 export default function BillingActions({ mode, interval = "monthly" }: BillingActionsProps) {
+  const t = useTranslations("dashboard.billingActions");
   const [loading, setLoading] = useState(false);
 
   async function handleUpgrade() {
@@ -22,14 +24,14 @@ export default function BillingActions({ mode, interval = "monthly" }: BillingAc
       });
       const data = await res.json();
       if (!res.ok) {
-        toast.error(data.error ?? "Kunde inte starta checkout.");
+        toast.error(data.error ?? t("checkoutFailedError"));
         return;
       }
       if (data.url) {
         window.location.href = data.url;
       }
     } catch {
-      toast.error("Nätverksfel. Försök igen.");
+      toast.error(t("networkError"));
     } finally {
       setLoading(false);
     }
@@ -41,14 +43,14 @@ export default function BillingActions({ mode, interval = "monthly" }: BillingAc
       const res = await fetch("/api/stripe/portal", { method: "POST" });
       const data = await res.json();
       if (!res.ok) {
-        toast.error(data.error ?? "Kunde inte öppna hanteringssidan.");
+        toast.error(data.error ?? t("portalFailedError"));
         return;
       }
       if (data.url) {
         window.location.href = data.url;
       }
     } catch {
-      toast.error("Nätverksfel. Försök igen.");
+      toast.error(t("networkError"));
     } finally {
       setLoading(false);
     }
@@ -57,14 +59,14 @@ export default function BillingActions({ mode, interval = "monthly" }: BillingAc
   if (mode === "manage") {
     return (
       <Button variant="outline" disabled={loading} onClick={handleManage}>
-        {loading ? "Laddar…" : "Hantera prenumeration"}
+        {loading ? t("loading") : t("manageSubscription")}
       </Button>
     );
   }
 
   return (
     <Button className="w-full mt-4" disabled={loading} onClick={handleUpgrade}>
-      {loading ? "Laddar…" : "Uppgradera till Pro"}
+      {loading ? t("loading") : t("upgradeToPro")}
     </Button>
   );
 }

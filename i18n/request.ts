@@ -19,6 +19,7 @@ export default getRequestConfig(async () => {
   const common = (await import(`../messages/${locale}/common.json`)).default;
   const marketing = (await import(`../messages/${locale}/marketing.json`)).default;
   const legal = (await import(`../messages/${locale}/legal.json`)).default;
+  const dashboard = (await import(`../messages/${locale}/dashboard.json`)).default;
 
   return {
     locale,
@@ -26,6 +27,7 @@ export default getRequestConfig(async () => {
       common,
       marketing,
       legal,
+      dashboard,
     },
   };
 });

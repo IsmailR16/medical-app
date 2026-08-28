@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { PLANS } from "@/lib/plans";
 import BillingActions from "./billing-actions";
 
@@ -10,36 +11,57 @@ interface PlanCardsProps {
 }
 
 export function PlanCards({ isPro }: PlanCardsProps) {
+  const t = useTranslations("dashboard.planCards");
   const [annual, setAnnual] = useState(true);
 
   const plans = [
     {
       key: "free" as const,
-      name: "Gratis",
+      name: t("freeName"),
       monthlyPrice: 0,
       yearlyPrice: 0,
-      period: "för alltid",
-      features: PLANS[0].features,
+      period: t("freePeriod"),
+      features: [
+        t("freePlanFeature1"),
+        t("freePlanFeature2"),
+        t("freePlanFeature3"),
+        t("freePlanFeature4"),
+      ],
       isCurrent: !isPro,
       featured: false,
     },
     {
       key: "pro" as const,
-      name: "Pro",
+      name: t("proName"),
       monthlyPrice: PLANS[1].monthlyPrice,
       yearlyPrice: PLANS[1].yearlyPrice,
-      period: "månad",
-      features: PLANS[1].features,
+      period: t("proPeriod"),
+      features: [
+        t("proPlanFeature1"),
+        t("proPlanFeature2"),
+        t("proPlanFeature3"),
+        t("proPlanFeature4"),
+        t("proPlanFeature5"),
+        t("proPlanFeature6"),
+        t("proPlanFeature7"),
+      ],
       isCurrent: isPro,
       featured: true,
     },
     {
       key: "institution" as const,
-      name: "Institution",
+      name: t("institutionName"),
       monthlyPrice: PLANS[2].monthlyPrice,
       yearlyPrice: PLANS[2].yearlyPrice,
       period: "",
-      features: PLANS[2].features.slice(0, 6),
+      features: [
+        t("institutionPlanFeature1"),
+        t("institutionPlanFeature2"),
+        t("institutionPlanFeature3"),
+        t("institutionPlanFeature4"),
+        t("institutionPlanFeature5"),
+        t("institutionPlanFeature6"),
+      ],
       isCurrent: false,
       featured: false,
     },
@@ -49,7 +71,7 @@ export function PlanCards({ isPro }: PlanCardsProps) {
     <div className="mb-8">
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-lg font-bold text-[#1d3557] tracking-tight">
-          Tillgängliga planer
+          {t("availablePlans")}
         </h2>
         <BillingToggle annual={annual} onChange={setAnnual} />
       </div>
@@ -58,7 +80,7 @@ export function PlanCards({ isPro }: PlanCardsProps) {
         {plans.map((plan) => {
           const price =
             plan.key === "institution"
-              ? "Anpassat"
+              ? t("customPrice")
               : String(annual ? plan.yearlyPrice : plan.monthlyPrice);
 
           return (
@@ -70,17 +92,17 @@ export function PlanCards({ isPro }: PlanCardsProps) {
                   : "bg-white border border-[#1d3557]/[0.06] shadow-[0_2px_8px_-4px_rgba(29,53,87,0.06)] hover:shadow-[0_8px_24px_-8px_rgba(29,53,87,0.1)]"
               }`}
             >
-              {/* "Populärast" badge on Pro */}
+              {/* "Most popular" badge on Pro */}
               {plan.featured && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-[#e63946] text-white text-[10px] font-bold uppercase tracking-[0.1em] rounded-full shadow-[0_4px_12px_-2px_rgba(230,57,70,0.4)]">
-                  Populärast
+                  {t("mostPopular")}
                 </div>
               )}
 
-              {/* "Nuvarande plan" badge */}
+              {/* "Current plan" badge */}
               {plan.isCurrent && !plan.featured && (
                 <span className="inline-flex items-center px-2.5 py-1 bg-[#457b9d]/[0.06] text-[#457b9d] rounded-lg text-[10px] font-semibold mb-4">
-                  Nuvarande plan
+                  {t("currentPlanBadge")}
                 </span>
               )}
 
@@ -93,13 +115,13 @@ export function PlanCards({ isPro }: PlanCardsProps) {
               </h3>
 
               <div className="flex items-baseline gap-1 mb-6">
-                {price === "Anpassat" ? (
+                {price === t("customPrice") ? (
                   <span
                     className={`text-2xl font-extrabold tracking-tight ${
                       plan.featured ? "text-white" : "text-[#1d3557]"
                     }`}
                   >
-                    Anpassat pris
+                    {t("customPriceLabel")}
                   </span>
                 ) : (
                   <>
@@ -116,7 +138,7 @@ export function PlanCards({ isPro }: PlanCardsProps) {
                           plan.featured ? "text-white/40" : "text-[#94A3B8]"
                         }`}
                       >
-                        kr / {plan.period}
+                        {t("perPeriodUnit", { period: plan.period })}
                       </span>
                     )}
                     {annual && plan.yearlyPrice > 0 && (
@@ -125,7 +147,7 @@ export function PlanCards({ isPro }: PlanCardsProps) {
                           plan.featured ? "text-white/30" : "text-[#94A3B8]/70"
                         }`}
                       >
-                        ({plan.yearlyPrice * 12} kr/år)
+                        {t("yearlyTotal", { total: plan.yearlyPrice * 12 })}
                       </span>
                     )}
                   </>
@@ -170,7 +192,7 @@ export function PlanCards({ isPro }: PlanCardsProps) {
                   disabled
                   className="w-full py-2.5 rounded-xl text-[13px] font-semibold bg-white/20 text-white/60 cursor-not-allowed"
                 >
-                  Nuvarande plan
+                  {t("currentPlanBadge")}
                 </button>
               )}
               {plan.key === "free" && !isPro && (
@@ -178,7 +200,7 @@ export function PlanCards({ isPro }: PlanCardsProps) {
                   disabled
                   className="w-full py-2.5 rounded-xl text-[13px] font-semibold bg-[#F9FAFB] border border-[#1d3557]/[0.06] text-[#94A3B8] cursor-not-allowed"
                 >
-                  Nuvarande plan
+                  {t("currentPlanBadge")}
                 </button>
               )}
               {plan.key === "free" && isPro && (
@@ -186,12 +208,12 @@ export function PlanCards({ isPro }: PlanCardsProps) {
                   disabled
                   className="w-full py-2.5 rounded-xl text-[13px] font-semibold bg-[#F9FAFB] border border-[#1d3557]/[0.06] text-[#94A3B8] cursor-not-allowed"
                 >
-                  Gratis
+                  {t("freeName")}
                 </button>
               )}
               {plan.key === "institution" && (
                 <button className="w-full py-2.5 rounded-xl text-[13px] font-semibold bg-[#F9FAFB] border border-[#1d3557]/[0.06] text-[#1d3557] hover:border-[#1d3557]/[0.12] hover:shadow-[0_2px_8px_-2px_rgba(29,53,87,0.08)] transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] cursor-pointer">
-                  Kontakta försäljning
+                  {t("contactSales")}
                 </button>
               )}
             </div>
@@ -209,6 +231,7 @@ function BillingToggle({
   annual: boolean;
   onChange: (v: boolean) => void;
 }) {
+  const t = useTranslations("dashboard.planCards");
   return (
     <div className="flex items-center gap-1 p-1 rounded-xl bg-[#1d3557]/[0.04]">
       <button
@@ -220,7 +243,7 @@ function BillingToggle({
             : "text-[#94A3B8] hover:text-[#64748B]"
         }`}
       >
-        Månadsvis
+        {t("monthly")}
       </button>
       <button
         type="button"
@@ -231,7 +254,7 @@ function BillingToggle({
             : "text-[#94A3B8] hover:text-[#64748B]"
         }`}
       >
-        Årsvis
+        {t("yearly")}
         <span className="rounded-full bg-[#e63946]/[0.08] px-1.5 py-0.5 text-[9px] font-bold text-[#e63946] leading-none">
           −25%
         </span>

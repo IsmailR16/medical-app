@@ -2,5 +2,12 @@
   "languageSwitcher": {
     "toEnglish": "Switch to English",
     "toSwedish": "Switch to Swedish"
+  },
+  "meta": {
+    "title": "Diagnostika | Practice Clinical Reasoning with AI Patients",
+    "description": "AI-driven clinical training for the next generation of doctors. Practice on realistic patient cases, build diagnostic skills, and get immediate feedback.",
+    "ogDescription": "Practice diagnostics, patient interviews, and treatment planning in a risk-free environment with realistic AI patients.",
+    "locale": "en_US",
+    "jsonLdDescription": "A virtual patient simulator for medical students to practice diagnostics, history-taking, and clinical reasoning with AI-driven patients."
   }
 }

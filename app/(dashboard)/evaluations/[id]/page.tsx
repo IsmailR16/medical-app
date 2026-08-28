@@ -9,10 +9,12 @@ import {
   TrendingUp,
   FlaskConical,
 } from "lucide-react";
+import { getTranslations, getLocale } from "next-intl/server";
 
-export const metadata: Metadata = {
-  title: "Utvärdering",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("dashboard.evaluationPage");
+  return { title: t("pageTitle") };
+}
 
 import { getOrCreateUser } from "@/lib/auth/user";
 import { getEvaluationBySession } from "@/lib/db/dashboard";
@@ -21,7 +23,7 @@ import { FadeUp, Stagger, StaggerItem } from "@/components/dashboard/MotionWrapp
 import { EvaluationFeedback } from "@/components/dashboard/EvaluationFeedback";
 import {
   getScoreBarColor,
-  getScoreLabel,
+  getScoreTier,
   getGradeBadgeStyle,
 } from "@/lib/ui/scores";
 
@@ -30,6 +32,10 @@ interface EvaluationPageProps {
 }
 
 export default async function EvaluationPage({ params }: EvaluationPageProps) {
+  const t = await getTranslations("dashboard.evaluationPage");
+  const tArea = await getTranslations("dashboard.rubricAreas");
+  const tScore = await getTranslations("dashboard.scoreLabel");
+  const locale = await getLocale();
   const { id: sessionId } = await params;
   const user = await getOrCreateUser();
   if (!user) redirect("/sign-in");
@@ -37,22 +43,15 @@ export default async function EvaluationPage({ params }: EvaluationPageProps) {
   const ev = await getEvaluationBySession(sessionId, user.user_id);
   if (!ev) notFound();
 
-  const AREA_LABELS: Record<string, string> = {
-    anamnes: "Anamnes",
-    undersokningar: "Undersökningar",
-    kommunikation: "Kommunikation",
-    klinisk_resonemang: "Kliniskt resonemang",
-    bedomning_och_atgard: "Bedömning & åtgärd",
-  };
   const scores = ev.rubric_scores.map((a) => ({
-    category: AREA_LABELS[a.area] ?? a.area,
+    category: tArea.has(a.area) ? tArea(a.area) : a.area,
     score: Math.round(a.raw_score * 100),
     weight: a.weight,
   }));
 
   return (
     <>
-      <TopBar title="Utvärdering" />
+      <TopBar title={t("pageTitle")} />
       <div className="p-6 md:p-10 max-w-[1000px] mx-auto w-full space-y-6">
         {/* Back */}
         <FadeUp>
@@ -61,7 +60,7 @@ export default async function EvaluationPage({ params }: EvaluationPageProps) {
           className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#457b9d] hover:text-[#3a6781] transition-colors duration-300"
         >
           <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
-          Tillbaka till sessioner
+          {t("backToSessions")}
         </Link>
         </FadeUp>
 
@@ -72,7 +71,7 @@ export default async function EvaluationPage({ params }: EvaluationPageProps) {
           </div>
           <div>
             <h1 className="text-2xl md:text-3xl font-extrabold text-[#1d3557] tracking-tight mb-1">
-              Utvärdering klar!
+              {t("heading")}
             </h1>
             <p className="text-[15px] text-[#94A3B8]">
               {ev.case_title} &bull; {ev.case_specialty}
@@ -84,13 +83,15 @@ export default async function EvaluationPage({ params }: EvaluationPageProps) {
         <FadeUp delay={0.16} className="p-[3px] rounded-[2rem] bg-gradient-to-br from-[#457b9d]/20 to-[#a8dadc]/20 ring-1 ring-[#1d3557]/[0.04]">
           <div className="bg-white rounded-[calc(2rem-3px)] py-8 text-center">
             <p className="text-[22px] font-semibold text-[#94A3B8] uppercase tracking-[0.1em] mb-2">
-              Betyg
+              {t("grade")}
             </p>
             <span className={`inline-flex items-center px-5 py-2 rounded-lg text-[24px] font-semibold border ${getGradeBadgeStyle(ev.grade)}`}>
               {ev.grade}
             </span>
             <div className="mt-5 text-[13px] text-[#94A3B8]">
-              Genomförd: {new Date(ev.created_at).toLocaleDateString("sv-SE")}
+              {t("completedOn", {
+                date: new Date(ev.created_at).toLocaleDateString(locale === "sv" ? "sv-SE" : "en-US"),
+              })}
             </div>
           </div>
         </FadeUp>
@@ -98,7 +99,7 @@ export default async function EvaluationPage({ params }: EvaluationPageProps) {
         {/* Score Breakdown */}
         <FadeUp delay={0.24}>
           <h2 className="text-lg font-bold text-[#1d3557] tracking-tight mb-4">
-            Detaljerad bedömning
+            {t("detailedAssessment")}
           </h2>
           <Stagger className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
             {scores.map((item) => (
@@ -111,7 +112,7 @@ export default async function EvaluationPage({ params }: EvaluationPageProps) {
                 </p>
                 <div className="flex items-baseline justify-between mb-2">
                   <span className="text-lg font-bold text-[#1d3557]">
-                    {getScoreLabel(item.score)}
+                    {tScore(getScoreTier(item.score))}
                   </span>
                 </div>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#1d3557]/[0.04]">
@@ -129,7 +130,7 @@ export default async function EvaluationPage({ params }: EvaluationPageProps) {
         {ev.summary && (
           <FadeUp delay={0.32} className="bg-white rounded-2xl border border-[#1d3557]/[0.06] shadow-[0_2px_8px_-4px_rgba(29,53,87,0.06)] p-6">
             <h2 className="text-lg font-bold text-[#1d3557] tracking-tight mb-3">
-              Sammanfattning
+              {t("summary")}
             </h2>
             <p className="text-[14px] text-[#1d3557]/80 leading-relaxed">{ev.summary}</p>
           </FadeUp>
@@ -142,7 +143,7 @@ export default async function EvaluationPage({ params }: EvaluationPageProps) {
               <div className="w-8 h-8 rounded-xl bg-emerald-50 flex items-center justify-center">
                 <TrendingUp className="w-4 h-4 text-emerald-600" strokeWidth={1.5} />
               </div>
-              <h2 className="text-lg font-bold text-[#1d3557] tracking-tight">Styrkor</h2>
+              <h2 className="text-lg font-bold text-[#1d3557] tracking-tight">{t("strengths")}</h2>
             </div>
             <ul className="space-y-3">
               {ev.strengths.map((s: string, i: number) => (
@@ -162,7 +163,7 @@ export default async function EvaluationPage({ params }: EvaluationPageProps) {
               <div className="w-8 h-8 rounded-xl bg-amber-50 flex items-center justify-center">
                 <AlertCircle className="w-4 h-4 text-amber-600" strokeWidth={1.5} />
               </div>
-              <h2 className="text-lg font-bold text-[#1d3557] tracking-tight">Förbättringsområden</h2>
+              <h2 className="text-lg font-bold text-[#1d3557] tracking-tight">{t("improvements")}</h2>
             </div>
             <ul className="space-y-3">
               {ev.improvements.map((item: string, i: number) => (
@@ -183,13 +184,11 @@ export default async function EvaluationPage({ params }: EvaluationPageProps) {
                 <FlaskConical className="w-4 h-4 text-amber-600" strokeWidth={1.5} />
               </div>
               <h2 className="text-lg font-bold text-[#1d3557] tracking-tight">
-                Onödiga beställningar
+                {t("unnecessaryOrders")}
               </h2>
             </div>
             <p className="text-[13px] text-[#94A3B8] mb-4">
-              Dessa undersökningar saknade tydlig indikation och sänkte din
-              undersökningspoäng. Att välja rätt prover — och avstå onödiga — är
-              en del av bedömningen.
+              {t("unnecessaryOrdersBody")}
             </p>
             <ul className="space-y-3">
               {ev.unnecessary_orders.map((o, i) => (
@@ -215,11 +214,11 @@ export default async function EvaluationPage({ params }: EvaluationPageProps) {
                 <AlertCircle className="w-4 h-4 text-rose-600" strokeWidth={1.5} />
               </div>
               <h2 className="text-lg font-bold text-[#1d3557] tracking-tight">
-                Säkerhetskritiska brister (auto-fail)
+                {t("autoFailHeading")}
               </h2>
             </div>
             <p className="text-[13px] text-[#94A3B8] mb-4">
-              Dessa brister forcerade betyget till &quot;Clear Fail&quot; oavsett rubric-poäng.
+              {t("autoFailBody")}
             </p>
             <ul className="space-y-3">
               {ev.auto_fail_triggered.map((m, i) => (
@@ -241,22 +240,22 @@ export default async function EvaluationPage({ params }: EvaluationPageProps) {
         {ev.hidden_diagnosis && (
           <FadeUp delay={0.48} className="space-y-4">
             <h2 className="text-lg font-bold text-[#1d3557] tracking-tight">
-              Korrekt bedömning och behandling
+              {t("correctAssessment")}
             </h2>
             <div className="bg-[#F9FAFB] rounded-2xl border border-[#1d3557]/[0.06] p-6">
               <p className="text-[11px] font-semibold text-[#94A3B8] uppercase tracking-[0.1em] mb-2">
-                Diagnos
+                {t("diagnosis")}
               </p>
               <p className="text-[14px] font-semibold text-[#1d3557] mb-3">{ev.hidden_diagnosis}</p>
               {ev.diagnosis_correct ? (
                 <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-emerald-50 text-emerald-700 border-emerald-200/50">
                   <CheckCircle2 className="w-3 h-3 mr-1" strokeWidth={1.5} />
-                  Du hade rätt diagnos
+                  {t("diagnosisCorrect")}
                 </span>
               ) : (
                 <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-rose-50 text-rose-700 border-rose-200/50">
                   <AlertCircle className="w-3 h-3 mr-1" strokeWidth={1.5} />
-                  Du missade rätt diagnos
+                  {t("diagnosisIncorrect")}
                 </span>
               )}
             </div>
@@ -275,13 +274,13 @@ export default async function EvaluationPage({ params }: EvaluationPageProps) {
             className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#F9FAFB] border border-[#1d3557]/[0.06] text-[#1d3557] text-[13px] font-semibold rounded-xl hover:border-[#1d3557]/[0.12] hover:shadow-[0_2px_8px_-2px_rgba(29,53,87,0.08)] transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]"
           >
             <RotateCcw className="w-4 h-4" strokeWidth={1.5} />
-            Se sessionen
+            {t("viewSession")}
           </Link>
           <Link
             href="/cases"
             className="inline-flex items-center gap-2 bg-[#1d3557] text-white text-[13px] font-semibold rounded-xl px-5 py-2.5 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-[#162a45] active:scale-[0.98] shadow-[0_2px_8px_-2px_rgba(29,53,87,0.3)]"
           >
-            Välj nytt fall
+            {t("chooseNewCase")}
           </Link>
         </FadeUp>
       </div>

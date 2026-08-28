@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { JetBrains_Mono } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import NextTopLoader from "nextjs-toploader";
@@ -18,12 +19,15 @@ const jetbrains = JetBrains_Mono({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: {
-    template: "%s | Diagnostika",
-    default: "Dashboard | Diagnostika",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("dashboard.home");
+  return {
+    title: {
+      template: "%s | Diagnostika",
+      default: `${t("pageTitle")} | Diagnostika`,
+    },
+  };
+}
 
 export default async function DashboardLayout({
   children,

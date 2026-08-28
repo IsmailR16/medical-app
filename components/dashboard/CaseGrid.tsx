@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
+import { useTranslations } from "next-intl";
 import { Search, ArrowUpRight, X } from "lucide-react";
 import type { CaseListItem } from "@/lib/db/dashboard";
 import {
@@ -24,6 +25,7 @@ interface CaseGridProps {
 }
 
 export function CaseGrid({ cases, limitReached, activeSessions }: CaseGridProps) {
+  const t = useTranslations("dashboard.caseGrid");
   const router = useRouter();
   const [startingId, setStartingId] = useState<string | null>(null);
   const inflightRef = useRef(false);
@@ -70,7 +72,7 @@ export function CaseGrid({ cases, limitReached, activeSessions }: CaseGridProps)
       inflightRef.current = true;
       setStartingId(caseId);
 
-      const toastId = toast.loading("Startar session…");
+      const toastId = toast.loading(t("startingToast"));
 
       try {
         const res = await fetch("/api/sessions/start", {
@@ -82,23 +84,23 @@ export function CaseGrid({ cases, limitReached, activeSessions }: CaseGridProps)
         if (!res.ok) {
           const body = await res.json().catch(() => null);
           throw new Error(
-            body?.error ?? "Något gick fel vid start av sessionen."
+            body?.error ?? t("startFailedError")
           );
         }
 
         const { sessionId } = await res.json();
-        toast.success("Session startad", { id: toastId });
+        toast.success(t("startedToast"), { id: toastId });
         router.push(`/sessions/${sessionId}`);
       } catch (err) {
         toast.error(
-          err instanceof Error ? err.message : "Kunde inte starta sessionen.",
+          err instanceof Error ? err.message : t("startCatchError"),
           { id: toastId }
         );
         inflightRef.current = false;
         setStartingId(null);
       }
     },
-    [router, activeSessions]
+    [router, activeSessions, t]
   );
 
   /* ---------- Render ---------- */
@@ -113,7 +115,7 @@ export function CaseGrid({ cases, limitReached, activeSessions }: CaseGridProps)
           />
           <input
             type="text"
-            placeholder="Sök fall efter titel, kategori eller nyckelord..."
+            placeholder={t("searchPlaceholder")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full h-12 pl-11 pr-10 bg-white border border-[#1d3557]/[0.06] rounded-xl text-[13px] text-[#1d3557] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#457b9d]/40 focus:shadow-[0_0_0_3px_rgba(69,123,157,0.08)] transition-all duration-300"
@@ -122,7 +124,7 @@ export function CaseGrid({ cases, limitReached, activeSessions }: CaseGridProps)
             <button
               type="button"
               onClick={() => setSearch("")}
-              aria-label="Rensa sökning"
+              aria-label={t("clearSearchLabel")}
               className="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center rounded-md text-[#94A3B8] hover:text-[#1d3557] hover:bg-[#F9FAFB] transition-colors cursor-pointer"
             >
               <X className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -131,7 +133,7 @@ export function CaseGrid({ cases, limitReached, activeSessions }: CaseGridProps)
         </div>
         <Select value={specialty} onValueChange={setSpecialty}>
           <SelectTrigger className="!h-12 w-full sm:w-[220px] bg-white border-[#1d3557]/[0.06] rounded-xl text-[13px] font-medium text-[#1d3557] px-4 hover:border-[#1d3557]/[0.12] focus:border-[#457b9d]/40 focus:shadow-[0_0_0_3px_rgba(69,123,157,0.08)] transition-all duration-300 cursor-pointer shadow-none data-[placeholder]:text-[#94A3B8]">
-            <SelectValue placeholder="Alla specialiteter" />
+            <SelectValue placeholder={t("allSpecialties")} />
           </SelectTrigger>
           <SelectContent
             position="popper"
@@ -142,7 +144,7 @@ export function CaseGrid({ cases, limitReached, activeSessions }: CaseGridProps)
               value="all"
               className="text-[13px] text-[#1d3557] focus:bg-[#F9FAFB] cursor-pointer"
             >
-              Alla specialiteter
+              {t("allSpecialties")}
             </SelectItem>
             {specialties.map((s) => (
               <SelectItem
@@ -160,14 +162,14 @@ export function CaseGrid({ cases, limitReached, activeSessions }: CaseGridProps)
       {/* Results count */}
       <div className="flex items-center justify-between">
         <p className="text-[13px] text-[#94A3B8]">
-          Visar {filtered.length} av {cases.length} fall
+          {t("resultsCount", { filtered: filtered.length, total: cases.length })}
         </p>
         {hasFilters && (
           <button
             onClick={clearFilters}
             className="text-[13px] font-medium text-[#457b9d] hover:text-[#3a6781] transition-colors duration-200 cursor-pointer"
           >
-            Rensa filter
+            {t("clearFilters")}
           </button>
         )}
       </div>
@@ -203,11 +205,11 @@ export function CaseGrid({ cases, limitReached, activeSessions }: CaseGridProps)
               <div className="flex items-center gap-2 mt-5 min-h-[22px]">
                 {activeSessions[c.id] && (
                   <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md border bg-amber-50 text-amber-700 border-amber-200/50">
-                    Pågående
+                    {t("inProgress")}
                   </span>
                 )}
                 {startingId === c.id && (
-                  <span className="text-[11px] text-[#94A3B8] font-medium">Startar…</span>
+                  <span className="text-[11px] text-[#94A3B8] font-medium">{t("starting")}</span>
                 )}
               </div>
             </button>
@@ -216,16 +218,16 @@ export function CaseGrid({ cases, limitReached, activeSessions }: CaseGridProps)
       ) : (
         <div className="text-center py-16 px-6 bg-white rounded-2xl border border-[#1d3557]/[0.06]">
           <p className="text-[15px] font-medium text-[#1d3557] mb-1">
-            Inga fall matchade dina filter
+            {t("noMatches")}
           </p>
           <p className="text-[13px] text-[#94A3B8] mb-6">
-            Försök med andra sökord eller rensa filtren
+            {t("noMatchesBody")}
           </p>
           <button
             onClick={clearFilters}
             className="px-5 py-2.5 bg-[#457b9d] text-white text-[13px] font-semibold rounded-xl transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-[#3a6781] active:scale-[0.98] cursor-pointer"
           >
-            Rensa filter
+            {t("clearFilters")}
           </button>
         </div>
       )}

@@ -1,8 +1,9 @@
 "use client";
 
 import { motion } from "motion/react";
+import { useTranslations } from "next-intl";
 import { ClipboardCheck, TrendingUp, TrendingDown } from "lucide-react";
-import { getScoreLabel } from "@/lib/ui/scores";
+import { getScoreTier } from "@/lib/ui/scores";
 
 interface CategoryData {
   category: string;
@@ -22,6 +23,7 @@ const stagger = {
 };
 
 export function CategoryBars({ categories }: { categories: CategoryData[] }) {
+  const tScore = useTranslations("dashboard.scoreLabel");
   return (
     <motion.div
       variants={stagger}
@@ -53,7 +55,7 @@ export function CategoryBars({ categories }: { categories: CategoryData[] }) {
                 </div>
               )}
               <span className="text-sm font-semibold text-[#1d3557] tracking-tight text-right">
-                {getScoreLabel(item.score)}
+                {tScore(getScoreTier(item.score))}
               </span>
             </div>
           </div>

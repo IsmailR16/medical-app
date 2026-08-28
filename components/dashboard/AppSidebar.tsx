@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useClerk } from "@clerk/nextjs";
+import { useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "motion/react";
 import {
   LayoutDashboard,
@@ -26,13 +27,13 @@ import { FeedbackButton } from "./FeedbackButton";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
 const navItems = [
-  { path: "/dashboard", label: "Översikt", icon: LayoutDashboard },
-  { path: "/cases", label: "Fallbibliotek", icon: BookOpen },
-  { path: "/sessions", label: "Historik", icon: History },
-  { path: "/evaluations", label: "Utvärderingar", icon: ClipboardCheck },
-  { path: "/billing", label: "Fakturering", icon: CreditCard },
-  { path: "/settings", label: "Inställningar", icon: Settings },
-];
+  { path: "/dashboard", labelKey: "dashboard", icon: LayoutDashboard },
+  { path: "/cases", labelKey: "cases", icon: BookOpen },
+  { path: "/sessions", labelKey: "sessions", icon: History },
+  { path: "/evaluations", labelKey: "evaluations", icon: ClipboardCheck },
+  { path: "/billing", labelKey: "billing", icon: CreditCard },
+  { path: "/settings", labelKey: "settings", icon: Settings },
+] as const;
 
 interface AppSidebarProps {
   user: {
@@ -44,6 +45,7 @@ interface AppSidebarProps {
 }
 
 export function AppSidebar({ user }: AppSidebarProps) {
+  const t = useTranslations("dashboard.sidebar");
   const pathname = usePathname();
   const { signOut } = useClerk();
   const { mobileOpen, setMobileOpen, collapsed, toggleCollapsed } =
@@ -177,7 +179,7 @@ export function AppSidebar({ user }: AppSidebarProps) {
                 />
                 {(mobileOpen || showLabels) && (
                   <span className="text-[13px] font-medium">
-                    {item.label}
+                    {t(`nav.${item.labelKey}`)}
                   </span>
                 )}
               </Link>
@@ -194,14 +196,14 @@ export function AppSidebar({ user }: AppSidebarProps) {
             className={`group flex items-center gap-3 py-2.5 rounded-xl transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] whitespace-nowrap w-full text-white/50 hover:bg-white/[0.06] hover:text-white/80 cursor-pointer ${
               collapsed && !mobileOpen ? "justify-center px-0" : "px-3"
             }`}
-            aria-label="Notifikationer"
+            aria-label={t("notificationsLabel")}
           >
             <Bell
               className="w-[18px] h-[18px] flex-shrink-0"
               strokeWidth={1.5}
             />
             {(mobileOpen || showLabels) && (
-              <span className="text-[13px] font-medium">Notiser</span>
+              <span className="text-[13px] font-medium">{t("notifications")}</span>
             )}
           </button>
 
@@ -214,7 +216,7 @@ export function AppSidebar({ user }: AppSidebarProps) {
             className={`group flex items-center gap-3 py-2.5 rounded-xl transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] whitespace-nowrap w-full text-white/50 hover:bg-white/[0.06] hover:text-white/80 cursor-pointer ${
               collapsed && !mobileOpen ? "justify-center px-0" : "px-3"
             }`}
-            aria-label={dark ? "Byt till ljust läge" : "Byt till mörkt läge"}
+            aria-label={dark ? t("themeToLight") : t("themeToDark")}
           >
             {dark ? (
               <Sun className="w-[18px] h-[18px] flex-shrink-0" strokeWidth={1.5} />
@@ -222,7 +224,7 @@ export function AppSidebar({ user }: AppSidebarProps) {
               <Moon className="w-[18px] h-[18px] flex-shrink-0" strokeWidth={1.5} />
             )}
             {(mobileOpen || showLabels) && (
-              <span className="text-[13px] font-medium">Tema</span>
+              <span className="text-[13px] font-medium">{t("theme")}</span>
             )}
           </button>
         </div>
@@ -243,21 +245,21 @@ export function AppSidebar({ user }: AppSidebarProps) {
               href="/integritetspolicy"
               className="inline-block py-1 hover:text-white/60 transition-colors"
             >
-              Integritetspolicy
+              {t("privacyPolicy")}
             </Link>
             <span className="cursor-default select-none">·</span>
             <Link
               href="/anvandarvillkor"
               className="inline-block py-1 hover:text-white/60 transition-colors"
             >
-              Villkor
+              {t("terms")}
             </Link>
             <span className="cursor-default select-none">·</span>
             <a
               href="mailto:kontakt@diagnostika.se"
               className="inline-block py-1 hover:text-white/60 transition-colors"
             >
-              Hjälp
+              {t("help")}
             </a>
           </div>
         )}
@@ -298,7 +300,7 @@ export function AppSidebar({ user }: AppSidebarProps) {
               >
                 <button
                   onClick={() => setBellOpen(false)}
-                  aria-label="Stäng"
+                  aria-label={t("notificationModal.close")}
                   className="absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-lg text-[#94A3B8] hover:text-[#1d3557] hover:bg-[#F9FAFB] transition-all duration-200 cursor-pointer"
                 >
                   <X className="w-4 h-4" strokeWidth={1.5} />
@@ -313,18 +315,17 @@ export function AppSidebar({ user }: AppSidebarProps) {
                   </div>
 
                   <h2 className="text-xl font-extrabold text-[#1d3557] tracking-tight mb-2">
-                    Inga notiser just nu
+                    {t("notificationModal.heading")}
                   </h2>
                   <p className="text-[14px] text-[#64748B] leading-relaxed max-w-[32ch] mx-auto">
-                    Vi meddelar dig här när något händer med dina patientfall
-                    eller ditt konto.
+                    {t("notificationModal.body")}
                   </p>
 
                   <button
                     onClick={() => setBellOpen(false)}
                     className="mt-6 inline-flex items-center justify-center bg-[#457b9d] text-white text-[13px] font-semibold rounded-xl px-6 py-2.5 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-[#3a6781] active:scale-[0.98] shadow-[0_2px_8px_-2px_rgba(69,123,157,0.3)] cursor-pointer"
                   >
-                    Okej
+                    {t("notificationModal.ok")}
                   </button>
                 </div>
               </motion.div>
@@ -353,6 +354,7 @@ function UserCardDropdown({
   collapsed: boolean;
   signOut: () => void;
 }) {
+  const t = useTranslations("dashboard.sidebar.userMenu");
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -409,7 +411,7 @@ function UserCardDropdown({
               className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-[#1d3557] hover:bg-[#F9FAFB] transition-colors duration-150"
             >
               <User className="w-4 h-4 text-[#94A3B8]" strokeWidth={1.5} />
-              Profil
+              {t("profile")}
             </Link>
             <Link
               href="/billing"
@@ -417,11 +419,11 @@ function UserCardDropdown({
               className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-[#1d3557] hover:bg-[#F9FAFB] transition-colors duration-150"
             >
               <CreditCard className="w-4 h-4 text-[#94A3B8]" strokeWidth={1.5} />
-              Abonnemang
+              {t("subscription")}
             </Link>
           </div>
 
-          {/* Separator + Logga ut */}
+          {/* Separator + log out */}
           <div className="border-t border-[#1d3557]/[0.06] py-1.5">
             <button
               onClick={() => {
@@ -431,7 +433,7 @@ function UserCardDropdown({
               className="flex items-center gap-2.5 px-4 py-2 w-full text-[13px] font-medium text-[#e63946] hover:bg-rose-50/60 transition-colors duration-150 cursor-pointer"
             >
               <LogOut className="w-4 h-4" strokeWidth={1.5} />
-              Logga ut
+              {t("logOut")}
             </button>
           </div>
         </motion.div>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useUser, useClerk } from "@clerk/nextjs";
+import { useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "motion/react";
 import { Bell, Menu, Settings, LogOut } from "lucide-react";
 import { useSidebarCtx } from "./SidebarContext";
@@ -14,6 +15,7 @@ interface TopBarProps {
 }
 
 export function TopBar({ title }: TopBarProps) {
+  const t = useTranslations("dashboard.topBar");
   const { setMobileOpen } = useSidebarCtx();
   const { user } = useUser();
   const { signOut } = useClerk();
@@ -113,7 +115,7 @@ export function TopBar({ title }: TopBarProps) {
               >
                 <div className="px-4 py-3 border-b border-[#1d3557]/[0.06]">
                   <p className="text-[13px] font-semibold text-[#1d3557]">
-                    Notiser
+                    {t("notifications")}
                   </p>
                 </div>
                 <div className="px-4 py-8 flex flex-col items-center text-center">
@@ -121,10 +123,10 @@ export function TopBar({ title }: TopBarProps) {
                     <Bell className="w-5 h-5 text-[#94A3B8]" strokeWidth={1.5} />
                   </div>
                   <p className="text-[13px] font-medium text-[#1d3557] mb-1">
-                    Inga notiser just nu
+                    {t("noNotifications")}
                   </p>
                   <p className="text-[11px] text-[#94A3B8]">
-                    Vi meddelar dig när något händer
+                    {t("noNotificationsBody")}
                   </p>
                 </div>
               </motion.div>
@@ -183,7 +185,7 @@ export function TopBar({ title }: TopBarProps) {
                       className="w-4 h-4 text-[#94A3B8]"
                       strokeWidth={1.5}
                     />
-                    Inställningar
+                    {t("settings")}
                   </button>
                   <button
                     onClick={() => {
@@ -196,7 +198,7 @@ export function TopBar({ title }: TopBarProps) {
                       className="w-4 h-4 text-[#94A3B8]"
                       strokeWidth={1.5}
                     />
-                    Logga ut
+                    {t("logOut")}
                   </button>
                 </div>
               </motion.div>

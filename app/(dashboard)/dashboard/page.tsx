@@ -9,6 +9,7 @@ import {
   Flame,
   Stethoscope,
 } from "lucide-react";
+import { getTranslations, getLocale } from "next-intl/server";
 
 import { getOrCreateUser } from "@/lib/auth/user";
 import {
@@ -25,11 +26,14 @@ import { FadeUp, Stagger, StaggerItem } from "@/components/dashboard/MotionWrapp
 import { SessionStatusBadge } from "@/components/dashboard/SessionStatusBadge";
 import { pctToGrade } from "@/lib/ui/scores";
 
-export const metadata: Metadata = {
-  title: "Översikt",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("dashboard.home");
+  return { title: t("pageTitle") };
+}
 
 export default async function DashboardPage() {
+  const t = await getTranslations("dashboard.home");
+  const locale = await getLocale();
   const user = await getOrCreateUser();
   if (!user) redirect("/sign-in");
 
@@ -52,16 +56,16 @@ export default async function DashboardPage() {
   return (
     <>
       <PlanCheckout />
-      <TopBar title="Översikt" />
+      <TopBar title={t("pageTitle")} />
 
       <div className="p-6 md:p-10 max-w-[1400px] mx-auto">
         {/* Header */}
         <FadeUp className="mb-8">
           <h1 className="text-2xl md:text-3xl font-extrabold text-[#1d3557] tracking-tight">
-            Hej {firstName}
+            {t("greeting", { name: firstName })}
           </h1>
           <p className="text-[15px] text-[#94A3B8] mt-1">
-            Fortsätt utveckla ditt kliniska tänkande
+            {t("subtitle")}
           </p>
         </FadeUp>
 
@@ -73,13 +77,13 @@ export default async function DashboardPage() {
               <Calendar className="w-[18px] h-[18px] text-[#457b9d]" strokeWidth={1.5} />
             </div>
             <p className="text-[11px] font-semibold text-[#94A3B8] uppercase tracking-[0.1em] mb-1">
-              Månatlig användning
+              {t("monthlyUsage")}
             </p>
             <div className="flex items-baseline gap-1.5">
               <span className="text-2xl font-extrabold text-[#1d3557] tracking-tight font-mono">
                 {usageDisplay}
               </span>
-              <span className="text-[13px] text-[#94A3B8] font-medium">fall</span>
+              <span className="text-[13px] text-[#94A3B8] font-medium">{t("cases")}</span>
             </div>
           </StaggerItem>
 
@@ -89,7 +93,7 @@ export default async function DashboardPage() {
               <Target className="w-[18px] h-[18px] text-[#457b9d]" strokeWidth={1.5} />
             </div>
             <p className="text-[11px] font-semibold text-[#94A3B8] uppercase tracking-[0.1em] mb-1">
-              Genomsnittligt resultat
+              {t("averageScore")}
             </p>
             <div className="flex items-baseline gap-1.5">
               <span className="text-lg font-extrabold text-[#1d3557] tracking-tight">
@@ -104,13 +108,13 @@ export default async function DashboardPage() {
               <Flame className="w-[18px] h-[18px] text-[#e63946]" strokeWidth={1.5} />
             </div>
             <p className="text-[11px] font-semibold text-[#94A3B8] uppercase tracking-[0.1em] mb-1">
-              Aktiv streak
+              {t("activeStreak")}
             </p>
             <div className="flex items-baseline gap-1.5">
               <span className="text-2xl font-extrabold text-[#1d3557] tracking-tight font-mono">
                 {streak}
               </span>
-              <span className="text-[13px] text-[#94A3B8] font-medium">dagar</span>
+              <span className="text-[13px] text-[#94A3B8] font-medium">{t("days")}</span>
             </div>
           </StaggerItem>
         </Stagger>
@@ -130,11 +134,11 @@ export default async function DashboardPage() {
                       <Stethoscope className="w-5 h-5 text-[#a8dadc]" strokeWidth={1.5} />
                     </div>
                     <h2 className="text-xl font-bold text-white tracking-tight">
-                      Starta nytt patientfall
+                      {t("startNewCase")}
                     </h2>
                   </div>
                   <p className="text-[15px] text-white/40 mb-6 max-w-[45ch] leading-relaxed">
-                    Välj ett fall från biblioteket och börja träna dina diagnostiska färdigheter.
+                    {t("startNewCaseBody")}
                   </p>
                   <div className="flex gap-3">
                     <SurpriseMeButton />
@@ -142,7 +146,7 @@ export default async function DashboardPage() {
                       href="/cases"
                       className="inline-flex items-center gap-2 bg-white/[0.06] border border-white/[0.08] text-white text-[13px] font-semibold rounded-xl px-5 py-2.5 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white/[0.1] active:scale-[0.98] backdrop-blur-sm"
                     >
-                      Bläddra i fall
+                      {t("browseCases")}
                     </Link>
                   </div>
                 </div>
@@ -155,13 +159,13 @@ export default async function DashboardPage() {
         <FadeUp delay={0.35} className="bg-white rounded-2xl border border-[#1d3557]/[0.06] shadow-[0_2px_8px_-4px_rgba(29,53,87,0.06)]">
           <div className="flex items-center justify-between px-6 py-5 border-b border-[#1d3557]/[0.04]">
             <h2 className="text-lg font-bold text-[#1d3557] tracking-tight">
-              Senaste sessioner
+              {t("recentSessions")}
             </h2>
             <Link
               href="/sessions"
               className="text-[13px] font-semibold text-[#457b9d] hover:text-[#3a6781] transition-colors duration-300 flex items-center gap-1"
             >
-              Visa alla
+              {t("viewAll")}
               <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
             </Link>
           </div>
@@ -172,16 +176,16 @@ export default async function DashboardPage() {
                 <Stethoscope className="w-6 h-6 text-[#94A3B8]" strokeWidth={1.5} />
               </div>
               <p className="text-[15px] font-medium text-[#1d3557] mb-1">
-                Inga sessioner ännu
+                {t("noSessionsYet")}
               </p>
               <p className="text-[13px] text-[#94A3B8] mb-6">
-                Starta ditt första patientfall för att börja träna
+                {t("noSessionsYetBody")}
               </p>
               <Link
                 href="/cases"
                 className="inline-block px-5 py-2.5 bg-[#457b9d] text-white text-[13px] font-semibold rounded-xl transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-[#3a6781] active:scale-[0.98] shadow-[0_2px_8px_-2px_rgba(69,123,157,0.3)]"
               >
-                Starta ditt första fall
+                {t("startFirstCase")}
               </Link>
             </div>
           ) : (
@@ -198,7 +202,7 @@ export default async function DashboardPage() {
                       </h3>
                       <p className="text-[12px] text-[#94A3B8]">
                         {new Date(session.started_at).toLocaleDateString(
-                          "sv-SE",
+                          locale === "sv" ? "sv-SE" : "en-US",
                           { day: "numeric", month: "short" }
                         )}
                       </p>
@@ -217,8 +221,8 @@ export default async function DashboardPage() {
                       className="px-3 md:px-4 py-2 bg-[#F9FAFB] border border-[#1d3557]/[0.06] text-[#1d3557] text-[12px] font-semibold rounded-xl hover:border-[#1d3557]/[0.12] hover:shadow-[0_2px_8px_-2px_rgba(29,53,87,0.08)] transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] whitespace-nowrap"
                     >
                       {session.status === "evaluated"
-                        ? "Visa resultat"
-                        : "Fortsätt"}
+                        ? t("viewResult")
+                        : t("continue")}
                     </Link>
                   </div>
                 </div>
@@ -234,17 +238,17 @@ export default async function DashboardPage() {
               <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                 <div>
                   <h3 className="text-lg font-bold text-white tracking-tight mb-1">
-                    Uppgradera till Pro
+                    {t("upgradeToPro")}
                   </h3>
                   <p className="text-[14px] text-white/50">
-                    Obegränsade fall · Avancerad AI-feedback · Progressanalys
+                    {t("upgradeBody")}
                   </p>
                 </div>
                 <Link
                   href="/billing"
                   className="inline-flex items-center gap-2 bg-white text-[#1d3557] text-[13px] font-semibold rounded-xl px-5 py-2.5 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white/90 active:scale-[0.98] shadow-[0_2px_8px_-2px_rgba(255,255,255,0.2)]"
                 >
-                  Uppgradera nu
+                  {t("upgradeNow")}
                   <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} />
                 </Link>
               </div>
