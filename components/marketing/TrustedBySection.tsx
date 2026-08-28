@@ -1,3 +1,5 @@
+import { getTranslations } from "next-intl/server";
+
 const UNIVERSITIES = [
   "Karolinska Institutet",
   "Lunds Universitet",
@@ -8,15 +10,17 @@ const UNIVERSITIES = [
   "Örebro Universitet",
 ] as const;
 
-export default function TrustedBySection() {
+export default async function TrustedBySection() {
+  const t = await getTranslations("marketing.trustedBy");
+
   return (
     <section
-      aria-label="Används av medicinstudenter på 30+ lärosäten"
+      aria-label={t("label")}
       className="py-16 md:py-20 border-t border-zinc-200/50"
     >
       <div className="max-w-[1400px] mx-auto px-4 md:px-8 lg:px-16">
         <p className="reveal text-center text-[13px] font-medium text-[#94A3B8] uppercase tracking-[0.15em] mb-10">
-          Används av medicinstudenter på 30+ lärosäten
+          {t("label")}
         </p>
 
         <div

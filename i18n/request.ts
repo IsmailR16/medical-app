@@ -17,11 +17,15 @@ export default getRequestConfig(async () => {
   const locale = resolveLocale(cookieStore.get(LOCALE_COOKIE)?.value);
 
   const common = (await import(`../messages/${locale}/common.json`)).default;
+  const marketing = (await import(`../messages/${locale}/marketing.json`)).default;
+  const legal = (await import(`../messages/${locale}/legal.json`)).default;
 
   return {
     locale,
     messages: {
       common,
+      marketing,
+      legal,
     },
   };
 });

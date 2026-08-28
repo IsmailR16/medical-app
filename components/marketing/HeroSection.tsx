@@ -1,6 +1,9 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
-export default function HeroSection() {
+export default async function HeroSection() {
+  const t = await getTranslations("marketing.hero");
+
   return (
     <section
       aria-labelledby="hero-heading"
@@ -21,7 +24,7 @@ export default function HeroSection() {
           <div className="lg:col-span-7 xl:col-span-8">
             <div>
               <span className="inline-block rounded-full px-3.5 py-1 text-[10px] uppercase tracking-[0.2em] font-medium bg-[#A8DADC]/20 text-[#1D3557] border border-[#A8DADC]/40 mb-6">
-                AI-driven medicinsk träning
+                {t("badge")}
               </span>
             </div>
 
@@ -29,15 +32,13 @@ export default function HeroSection() {
               id="hero-heading"
               className="text-4xl md:text-5xl xl:text-6xl font-extrabold tracking-[-0.035em] leading-[1.08]"
             >
-              Klinisk träning
+              {t("headingLine1")}
               <br />
-              <span className="whitespace-nowrap">med AI‑patienter</span>
+              <span className="whitespace-nowrap">{t("headingLine2")}</span>
             </h1>
 
             <p className="mt-6 text-base md:text-lg leading-relaxed text-[#64748B] max-w-[52ch]">
-              Träna på realistiska patientfall, utveckla diagnostiska
-              färdigheter och få strukturerad återkoppling på varje kliniskt
-              beslut du tar.
+              {t("subheading")}
             </p>
 
             <div className="mt-8">
@@ -45,7 +46,7 @@ export default function HeroSection() {
                 href="/sign-up"
                 className="group inline-flex items-center gap-3 bg-[#457B9D] text-white text-[15px] font-semibold rounded-full pl-6 pr-2 py-2.5 transition-all duration-600 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-[#1D3557] active:scale-[0.98] shadow-[0_8px_24px_-4px_rgba(69,123,157,0.35)]"
               >
-                <span>Börja träna gratis</span>
+                <span>{t("cta")}</span>
                 <span className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5 group-hover:-translate-y-[1px] group-hover:scale-105">
                   <svg
                     width="16"
@@ -69,23 +70,23 @@ export default function HeroSection() {
             <div className="mt-10 pt-6 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-[#1d3557]/[0.06]">
               <div>
                 <p className="text-[15px] font-extrabold tracking-tight text-[#1d3557]">
-                  Helt gratis
+                  {t("stat1Title")}
                 </p>
-                <p className="text-[12px] text-[#64748B]">under beta</p>
+                <p className="text-[12px] text-[#64748B]">{t("stat1Sub")}</p>
               </div>
               <div className="w-px h-10 bg-zinc-200" />
               <div>
                 <p className="text-[15px] font-extrabold tracking-tight text-[#1d3557]">
-                  AI-patienter
+                  {t("stat2Title")}
                 </p>
-                <p className="text-[12px] text-[#64748B]">realistiska fall</p>
+                <p className="text-[12px] text-[#64748B]">{t("stat2Sub")}</p>
               </div>
               <div className="w-px h-10 bg-zinc-200" />
               <div>
                 <p className="text-[15px] font-extrabold tracking-tight text-[#1d3557]">
-                  OSCE-feedback
+                  {t("stat3Title")}
                 </p>
-                <p className="text-[12px] text-[#64748B]">på varje beslut</p>
+                <p className="text-[12px] text-[#64748B]">{t("stat3Sub")}</p>
               </div>
             </div>
           </div>
@@ -100,7 +101,9 @@ export default function HeroSection() {
   );
 }
 
-function ChatMockup() {
+async function ChatMockup() {
+  const t = await getTranslations("marketing.hero.mockup");
+
   return (
     <div
       className="relative w-full ml-auto"
@@ -133,15 +136,15 @@ function ChatMockup() {
                 </svg>
               </div>
               <div>
-                <p className="text-[13px] font-medium text-white">Patient</p>
+                <p className="text-[13px] font-medium text-white">{t("patientLabel")}</p>
                 <p className="text-[11px] text-white/40">
-                  62 år &middot; Akut hjärtinfarkt
+                  {t("patientMeta")}
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 bg-[#e63946] rounded-full animate-pulse" />
-              <span className="text-[11px] text-white/40">Aktiv</span>
+              <span className="text-[11px] text-white/40">{t("active")}</span>
             </div>
           </div>
 
@@ -154,7 +157,7 @@ function ChatMockup() {
               <SparkleIcon />
               <div className="bg-white rounded-2xl rounded-tl-md px-4 py-3 max-w-[85%] border border-[#1d3557]/[0.04] shadow-[0_1px_2px_rgba(29,53,87,0.03)]">
                 <p className="text-[13px] text-[#1d3557] leading-relaxed">
-                  Jag har ont i bröstet och känner mig yr.
+                  {t("message1")}
                 </p>
               </div>
             </div>
@@ -163,8 +166,7 @@ function ChatMockup() {
             <div className="flex gap-3 justify-end">
               <div className="bg-gradient-to-br from-[#457b9d] to-[#3a6781] rounded-2xl rounded-tr-md px-4 py-3 max-w-[85%] shadow-[0_2px_8px_-2px_rgba(69,123,157,0.25)]">
                 <p className="text-[13px] text-white leading-relaxed">
-                  Berätta mer om smärtan. Var sitter den och hur länge har
-                  du haft besvär?
+                  {t("message2")}
                 </p>
               </div>
             </div>
@@ -174,8 +176,7 @@ function ChatMockup() {
               <SparkleIcon />
               <div className="bg-white rounded-2xl rounded-tl-md px-4 py-3 max-w-[85%] border border-[#1d3557]/[0.04] shadow-[0_1px_2px_rgba(29,53,87,0.03)]">
                 <p className="text-[13px] text-[#1d3557] leading-relaxed">
-                  Det började för ungefär 30 minuter sedan. Smärtan är
-                  tryckande mitt i bröstet och strålar ut i vänster arm.
+                  {t("message3")}
                 </p>
               </div>
             </div>
@@ -184,7 +185,7 @@ function ChatMockup() {
             <div className="flex gap-3 justify-end">
               <div className="bg-gradient-to-br from-[#457b9d] to-[#3a6781] rounded-2xl rounded-tr-md px-4 py-3 max-w-[85%] shadow-[0_2px_8px_-2px_rgba(69,123,157,0.25)]">
                 <p className="text-[13px] text-white leading-relaxed">
-                  Har du någon tidigare hjärtsjukdom?
+                  {t("message4")}
                 </p>
               </div>
             </div>
@@ -207,7 +208,7 @@ function ChatMockup() {
                     style={{ animationDelay: "300ms" }}
                   />
                 </div>
-                <span className="sr-only">Patienten skriver...</span>
+                <span className="sr-only">{t("typingSr")}</span>
               </div>
             </div>
           </div>
@@ -218,12 +219,12 @@ function ChatMockup() {
               <div
                 className="flex-1 px-4 py-2.5 bg-[#f8fafb] border border-[#1d3557]/[0.06] rounded-xl text-[13px] text-[#1d3557]/25 cursor-default"
               >
-                Ställ nästa fråga...
+                {t("inputPlaceholder")}
               </div>
               <div
                 className="px-4 py-2.5 bg-[#457b9d] text-white rounded-xl text-[13px] font-medium shrink-0 cursor-default"
               >
-                Skicka
+                {t("send")}
               </div>
             </div>
           </div>
@@ -248,7 +249,7 @@ function ChatMockup() {
               d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z"
             />
           </svg>
-          <span className="text-[13px] font-medium">AI-drivet</span>
+          <span className="text-[13px] font-medium">{t("aiPowered")}</span>
         </div>
       </div>
     </div>

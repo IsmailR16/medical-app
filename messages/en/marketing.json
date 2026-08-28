@@ -1,0 +1,183 @@
+{
+  "nav": {
+    "mainNavLabel": "Main menu",
+    "features": "Features",
+    "howItWorks": "How it works",
+    "pricing": "Pricing",
+    "getStarted": "Get started",
+    "dashboard": "Dashboard",
+    "menuLabel": "Menu",
+    "mobileMenuLabel": "Mobile menu"
+  },
+  "layout": {
+    "skipToContent": "Skip to content"
+  },
+  "hero": {
+    "badge": "AI-driven medical training",
+    "headingLine1": "Clinical training",
+    "headingLine2": "with AI patients",
+    "subheading": "Practice on realistic patient cases, build diagnostic skills, and get structured feedback on every clinical decision you make.",
+    "cta": "Start training for free",
+    "stat1Title": "Completely free",
+    "stat1Sub": "during beta",
+    "stat2Title": "AI patients",
+    "stat2Sub": "realistic cases",
+    "stat3Title": "OSCE feedback",
+    "stat3Sub": "on every decision",
+    "mockup": {
+      "patientLabel": "Patient",
+      "patientMeta": "62 y/o · Acute myocardial infarction",
+      "active": "Active",
+      "message1": "I have chest pain and I feel dizzy.",
+      "message2": "Tell me more about the pain. Where is it located and how long have you had it?",
+      "message3": "It started about 30 minutes ago. The pain is a pressure in the middle of my chest that radiates to my left arm.",
+      "message4": "Do you have any history of heart disease?",
+      "typingSr": "The patient is typing...",
+      "inputPlaceholder": "Ask your next question...",
+      "send": "Send",
+      "aiPowered": "AI-powered"
+    }
+  },
+  "features": {
+    "badge": "Platform",
+    "heading": "Everything you need to think like a doctor",
+    "subheading": "A complete platform to train and perfect your clinical skills — from history-taking to diagnosis.",
+    "card1": {
+      "caseTitle": "Acute chest pain",
+      "caseMeta": "Cardiology · Medium · 45 min",
+      "status": "In progress",
+      "message1": "I've had really bad chest pain since last night.",
+      "message2": "Can you describe the pain? Does it radiate anywhere?",
+      "message3": "It feels like pressure, radiating to my left arm and jaw.",
+      "title": "AI patient conversations",
+      "body": "Interview realistic AI patients with clinical data, vitals, and lab results — just like in the emergency room."
+    },
+    "card2": {
+      "label": "Differential diagnosis",
+      "dx1": "Acute myocardial infarction",
+      "dx2": "Unstable angina",
+      "dx3": "Pulmonary edema",
+      "dx4": "Aortic dissection",
+      "tag1": "ST elevation V2-V4",
+      "tag2": "Troponin ↑",
+      "title": "Clinical reasoning",
+      "body": "Build differential diagnoses from symptoms, lab results, and ECG — the same process as in the clinic."
+    },
+    "card3": {
+      "label": "Performance by category",
+      "cat1": "History-taking",
+      "cat2": "Physical examination",
+      "cat3": "Differential diagnosis",
+      "cat4": "Treatment planning",
+      "title": "Evaluations",
+      "body": "Track your performance over time with detailed feedback per category and trend analysis."
+    },
+    "card4": {
+      "label": "Case library — 150+ clinical scenarios",
+      "case1Title": "Acute myocardial infarction",
+      "case1Meta": "Cardiology · 45 min",
+      "case1Tag": "Medium",
+      "case2Title": "Type 2 diabetes management",
+      "case2Meta": "Endocrinology · 30 min",
+      "case2Tag": "Beginner",
+      "case3Title": "Community-acquired pneumonia",
+      "case3Meta": "Pulmonology · 40 min",
+      "case3Tag": "Medium",
+      "title": "150+ patient cases",
+      "body": "All 6 specialties on the platform — Cardiology, Endocrinology, Pulmonology, Surgery, Neurology, and Emergency Medicine."
+    }
+  },
+  "howItWorks": {
+    "badge": "Process",
+    "heading": "Effective training in three steps",
+    "step1": {
+      "title": "Choose a patient case",
+      "body": "Browse our library and pick a case based on specialty, difficulty, or your learning goals.",
+      "cat1": "Emergency medicine",
+      "cat1Count": "42 cases",
+      "cat2": "Cardiology",
+      "cat2Count": "31 cases",
+      "cat3": "Pediatrics",
+      "cat3Count": "28 cases",
+      "cat4": "Internal medicine",
+      "cat4Count": "49 cases"
+    },
+    "step2": {
+      "title": "Conduct the interview",
+      "body": "Take a history, order tests, and reach a diagnosis. The AI patient responds realistically to your questions and reacts to every clinical decision.",
+      "patientName": "Björn Nilsson, 58M",
+      "patientMeta": "Shortness of breath, 2 weeks",
+      "yourQuestionLabel": "Your question:",
+      "yourQuestion": "\"Have you had any cold symptoms recently?\"",
+      "patientAnswerLabel": "Patient's answer:",
+      "patientAnswer": "\"Not really. But I've been coughing a bit, especially in the mornings. I smoked for 30 years, but quit two years ago.\"",
+      "quickOrderLabel": "Quick order",
+      "order1": "Spirometry",
+      "order2": "Chest X-ray",
+      "order3": "CRP",
+      "addTest": "+ Add test"
+    },
+    "step3": {
+      "title": "Get feedback",
+      "body": "Get detailed feedback on your performance and learn from every case. Diagnostika compares your approach to expert pathways and shows exactly where your reasoning diverged.",
+      "caseClosed": "Case closed",
+      "totalTime": "12m 47s total",
+      "yourDiagnosis": "Your diagnosis",
+      "correct": "Correct",
+      "diagnosisText": "Acute sinusitis with bacterial superinfection",
+      "expertFeedback": "Expert feedback",
+      "strong1": "Strength: Systematic history-taking with the right focus areas",
+      "missed": "Missed: Allergy history was incomplete — important for drug selection",
+      "strong2": "Strength: Correctly distinguished between viral and bacterial etiology"
+    }
+  },
+  "socialProof": {
+    "badge": "Early beta",
+    "heading": "Help shape the tool from the start",
+    "subheading": "Diagnostika is in early beta and is being built actively together with medical students. Everything is free during the beta — join in, train freely, and tell us what's missing.",
+    "points": [
+      {
+        "title": "Realistic AI patients",
+        "body": "Practice history-taking, order investigations, and make a diagnosis in a risk-free environment that responds like a real patient."
+      },
+      {
+        "title": "Structured OSCE feedback",
+        "body": "Get scored per rubric area — history, examinations, clinical reasoning, and management — on every case you complete."
+      },
+      {
+        "title": "Your feedback shapes the product",
+        "body": "As an early user, you directly influence which cases, features, and improvements we build next."
+      }
+    ],
+    "cta": "Join the beta — free"
+  },
+  "betaPricing": {
+    "badge": "Pricing",
+    "heading": "Completely free during the beta",
+    "subheading": "While we build Diagnostika together with early users, everything is free and fully unlocked. Paid plans may arrive later — but not during the beta.",
+    "priceSuffix": "for the entire beta",
+    "included": [
+      "Unlimited training on all patient cases",
+      "Full AI feedback per OSCE rubric area",
+      "Session history and evaluations",
+      "No payments, no card required"
+    ],
+    "cta": "Create a free account"
+  },
+  "cta": {
+    "heading": "Ready to sharpen your clinical reasoning?",
+    "subheading": "Create a free account and start training on real patient cases — free and unlimited during the beta.",
+    "button": "Start training now"
+  },
+  "trustedBy": {
+    "label": "Used by medical students at 30+ institutions"
+  },
+  "footer": {
+    "tagline": "AI-driven clinical training for the next generation of doctors.",
+    "aboutHeading": "About Diagnostika",
+    "legalHeading": "Legal",
+    "privacyPolicy": "Privacy Policy",
+    "termsOfService": "Terms of Service",
+    "copyright": "© 2026 Diagnostika. All rights reserved."
+  }
+}

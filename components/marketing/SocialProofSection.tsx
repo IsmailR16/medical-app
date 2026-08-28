@@ -1,21 +1,10 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
-const POINTS = [
-  {
-    title: "Realistiska AI-patienter",
-    body: "Öva anamnes, beställ undersökningar och ställ diagnos i en riskfri miljö som svarar som en riktig patient.",
-  },
-  {
-    title: "Strukturerad OSCE-feedback",
-    body: "Få bedömning per rubric-område — anamnes, undersökningar, kliniskt resonemang och åtgärd — på varje fall du gör.",
-  },
-  {
-    title: "Din feedback formar produkten",
-    body: "Som tidig användare påverkar du direkt vilka fall, funktioner och förbättringar vi bygger härnäst.",
-  },
-];
+export default async function SocialProofSection() {
+  const t = await getTranslations("marketing.socialProof");
+  const points = t.raw("points") as { title: string; body: string }[];
 
-export default function SocialProofSection() {
   return (
     <section
       aria-labelledby="beta-heading"
@@ -33,23 +22,21 @@ export default function SocialProofSection() {
       <div className="max-w-[1400px] mx-auto px-4 md:px-8 lg:px-16 relative">
         <div className="max-w-2xl mb-16 md:mb-20">
           <span className="reveal inline-block rounded-full px-3.5 py-1 text-[10px] uppercase tracking-[0.2em] font-medium bg-white/[0.06] text-[#a8dadc]/60 border border-white/[0.06] mb-5">
-            Tidig beta
+            {t("badge")}
           </span>
           <h2
             id="beta-heading"
             className="reveal reveal-d1 text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-[-0.035em] leading-[1.1] text-white"
           >
-            Var med och forma verktyget från början
+            {t("heading")}
           </h2>
           <p className="reveal reveal-d2 mt-5 text-base md:text-lg leading-relaxed text-white/50">
-            Diagnostika är i tidig beta och byggs aktivt tillsammans med
-            läkarstudenter. Allt är gratis under betan — gå med, träna fritt och
-            berätta vad som saknas.
+            {t("subheading")}
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5">
-          {POINTS.map((p, i) => (
+          {points.map((p, i) => (
             <div
               key={p.title}
               className={`reveal${i === 1 ? " reveal-d1" : i === 2 ? " reveal-d2" : ""}`}
@@ -73,7 +60,7 @@ export default function SocialProofSection() {
             href="/sign-up"
             className="group inline-flex items-center gap-3 bg-white text-[#1d3557] text-[15px] font-semibold rounded-full pl-6 pr-2 py-2.5 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-[#f1faee] active:scale-[0.98]"
           >
-            <span>Gå med i betan — gratis</span>
+            <span>{t("cta")}</span>
             <span className="w-9 h-9 rounded-full bg-[#1d3557]/10 flex items-center justify-center transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5 group-hover:-translate-y-[1px] group-hover:scale-105">
               <svg
                 width="16"

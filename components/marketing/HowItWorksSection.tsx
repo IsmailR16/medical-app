@@ -1,4 +1,8 @@
-export default function HowItWorksSection() {
+import { getTranslations } from "next-intl/server";
+
+export default async function HowItWorksSection() {
+  const t = await getTranslations("marketing.howItWorks");
+
   return (
     <section
       id="hur-det-fungerar"
@@ -8,13 +12,13 @@ export default function HowItWorksSection() {
       <div className="max-w-[1400px] mx-auto px-4 md:px-8 lg:px-16">
         <div className="max-w-2xl mb-16 md:mb-24">
           <span className="reveal inline-block rounded-full px-3.5 py-1 text-[10px] uppercase tracking-[0.2em] font-medium bg-zinc-100 text-[#64748B] border border-zinc-200/60 mb-5">
-            Process
+            {t("badge")}
           </span>
           <h2
             id="how-it-works-heading"
             className="reveal reveal-d1 text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-[-0.035em] leading-[1.1]"
           >
-            Effektiv träning i tre steg
+            {t("heading")}
           </h2>
         </div>
 
@@ -28,11 +32,10 @@ export default function HowItWorksSection() {
               <div className="h-[1px] flex-1 bg-zinc-200/60" />
             </div>
             <h3 className="text-2xl md:text-3xl font-bold tracking-tight leading-snug mb-4">
-              Välj ett patientfall
+              {t("step1.title")}
             </h3>
             <p className="text-[15px] leading-relaxed text-[#64748B] max-w-[48ch]">
-              Bläddra i vårt bibliotek och välj ett fall baserat på specialitet,
-              svårighetsgrad eller dina lärandemål.
+              {t("step1.body")}
             </p>
           </div>
           <div className="md:col-span-7 reveal reveal-d1">
@@ -45,8 +48,8 @@ export default function HowItWorksSection() {
                         <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
                       </svg>
                     </div>
-                    <p className="text-[13px] font-semibold">Akutmedicin</p>
-                    <p className="text-[11px] text-[#94A3B8] mt-0.5">42 fall</p>
+                    <p className="text-[13px] font-semibold">{t("step1.cat1")}</p>
+                    <p className="text-[11px] text-[#94A3B8] mt-0.5">{t("step1.cat1Count")}</p>
                   </div>
                   <div className="bg-white rounded-xl p-4 border border-zinc-100 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-1">
                     <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-200/50 flex items-center justify-center mb-3">
@@ -54,8 +57,8 @@ export default function HowItWorksSection() {
                         <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                       </svg>
                     </div>
-                    <p className="text-[13px] font-semibold">Kardiologi</p>
-                    <p className="text-[11px] text-[#94A3B8] mt-0.5">31 fall</p>
+                    <p className="text-[13px] font-semibold">{t("step1.cat2")}</p>
+                    <p className="text-[11px] text-[#94A3B8] mt-0.5">{t("step1.cat2Count")}</p>
                   </div>
                   <div className="bg-white rounded-xl p-4 border border-zinc-100 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-1">
                     <div className="w-8 h-8 rounded-lg bg-violet-50 border border-violet-200/50 flex items-center justify-center mb-3">
@@ -66,8 +69,8 @@ export default function HowItWorksSection() {
                         <line x1="15" y1="9" x2="15.01" y2="9" />
                       </svg>
                     </div>
-                    <p className="text-[13px] font-semibold">Pediatrik</p>
-                    <p className="text-[11px] text-[#94A3B8] mt-0.5">28 fall</p>
+                    <p className="text-[13px] font-semibold">{t("step1.cat3")}</p>
+                    <p className="text-[11px] text-[#94A3B8] mt-0.5">{t("step1.cat3Count")}</p>
                   </div>
                   <div className="bg-white rounded-xl p-4 border border-zinc-100 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-1">
                     <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200/50 flex items-center justify-center mb-3">
@@ -76,8 +79,8 @@ export default function HowItWorksSection() {
                         <polyline points="14 2 14 8 20 8" />
                       </svg>
                     </div>
-                    <p className="text-[13px] font-semibold">Internmedicin</p>
-                    <p className="text-[11px] text-[#94A3B8] mt-0.5">49 fall</p>
+                    <p className="text-[13px] font-semibold">{t("step1.cat4")}</p>
+                    <p className="text-[11px] text-[#94A3B8] mt-0.5">{t("step1.cat4Count")}</p>
                   </div>
                 </div>
               </div>
@@ -96,47 +99,45 @@ export default function HowItWorksSection() {
                   </div>
                   <div>
                     <p className="text-[12px] font-semibold">
-                      Björn Nilsson, 58M
+                      {t("step2.patientName")}
                     </p>
                     <p className="text-[10px] text-[#64748B]">
-                      Andningssvårigheter, 2 veckor
+                      {t("step2.patientMeta")}
                     </p>
                   </div>
                 </div>
                 <div className="bg-white rounded-xl p-3 border border-zinc-100 mb-3">
                   <p className="text-[11px] text-[#94A3B8] mb-1.5">
-                    Din fråga:
+                    {t("step2.yourQuestionLabel")}
                   </p>
                   <p className="text-[12px] font-medium">
-                    &ldquo;Har du haft några förkylningssymtom nyligen?&rdquo;
+                    {t("step2.yourQuestion")}
                   </p>
                 </div>
                 <div className="bg-white rounded-xl p-3 border border-[#A8DADC]/30">
                   <p className="text-[11px] text-[#64748B] mb-1.5">
-                    Patientens svar:
+                    {t("step2.patientAnswerLabel")}
                   </p>
                   <p className="text-[12px]">
-                    &ldquo;Nej, inte direkt. Men jag har hostat en del, särskilt
-                    på morgonen. Jag har rökt i 30 år, men slutade för två år
-                    sedan.&rdquo;
+                    {t("step2.patientAnswer")}
                   </p>
                 </div>
                 <div className="mt-3 bg-white rounded-xl p-3 border border-zinc-100">
                   <p className="text-[10px] uppercase tracking-[0.12em] font-semibold text-[#94A3B8] mb-2">
-                    Snabborder
+                    {t("step2.quickOrderLabel")}
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     <span className="text-[10px] font-medium bg-[#F9FAFB] text-[#64748B] rounded-full px-2.5 py-1 border border-zinc-200/60">
-                      Spirometri
+                      {t("step2.order1")}
                     </span>
                     <span className="text-[10px] font-medium bg-[#F9FAFB] text-[#64748B] rounded-full px-2.5 py-1 border border-zinc-200/60">
-                      Lungröntgen
+                      {t("step2.order2")}
                     </span>
                     <span className="text-[10px] font-medium bg-[#F9FAFB] text-[#64748B] rounded-full px-2.5 py-1 border border-zinc-200/60">
-                      CRP
+                      {t("step2.order3")}
                     </span>
                     <span className="text-[10px] font-medium bg-[#A8DADC]/20 text-[#1D3557] rounded-full px-2.5 py-1 border border-[#A8DADC]/40">
-                      + Lägg till test
+                      {t("step2.addTest")}
                     </span>
                   </div>
                 </div>
@@ -151,12 +152,10 @@ export default function HowItWorksSection() {
               <div className="h-[1px] flex-1 bg-zinc-200/60" />
             </div>
             <h3 className="text-2xl md:text-3xl font-bold tracking-tight leading-snug mb-4">
-              Genomför intervjun
+              {t("step2.title")}
             </h3>
             <p className="text-[15px] leading-relaxed text-[#64748B] max-w-[48ch]">
-              Ta anamnes, beställ tester och fastställ en diagnos. AI-patienten
-              svarar realistiskt på dina frågor och reagerar på varje kliniskt
-              beslut.
+              {t("step2.body")}
             </p>
           </div>
         </div>
@@ -171,12 +170,10 @@ export default function HowItWorksSection() {
               <div className="h-[1px] flex-1 bg-zinc-200/60" />
             </div>
             <h3 className="text-2xl md:text-3xl font-bold tracking-tight leading-snug mb-4">
-              Få återkoppling
+              {t("step3.title")}
             </h3>
             <p className="text-[15px] leading-relaxed text-[#64748B] max-w-[48ch]">
-              Få detaljerad feedback på din prestation och lär dig av varje fall.
-              Diagnostika jämför ditt tillvägagångssätt med expertvägar och visar
-              exakt var ditt tänkande avvek.
+              {t("step3.body")}
             </p>
           </div>
           <div className="md:col-span-7 reveal reveal-d1">
@@ -186,27 +183,27 @@ export default function HowItWorksSection() {
                   <div className="flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-[#A8DADC]" />
                     <span className="text-[11px] font-semibold text-[#1D3557]">
-                      Fall avslutat
+                      {t("step3.caseClosed")}
                     </span>
                   </div>
                   <span className="text-[10px] text-[#94A3B8] ml-auto">
-                    12m 47s totalt
+                    {t("step3.totalTime")}
                   </span>
                 </div>
                 <div className="bg-white rounded-xl p-4 border border-[#A8DADC]/30 mb-3">
                   <div className="flex items-center justify-between mb-2">
-                    <p className="text-[13px] font-semibold">Din diagnos</p>
+                    <p className="text-[13px] font-semibold">{t("step3.yourDiagnosis")}</p>
                     <span className="text-[10px] font-bold text-[#64748B] bg-[#A8DADC]/20 px-2 py-0.5 rounded-full border border-[#A8DADC]/40">
-                      Korrekt
+                      {t("step3.correct")}
                     </span>
                   </div>
                   <p className="text-[12px] text-[#64748B]">
-                    Akut sinuit med bakteriell överinfektion
+                    {t("step3.diagnosisText")}
                   </p>
                 </div>
                 <div className="bg-white rounded-xl p-4 border border-zinc-100">
                   <p className="text-[11px] font-semibold mb-2">
-                    Expertåterkoppling
+                    {t("step3.expertFeedback")}
                   </p>
                   <div className="space-y-2">
                     <div className="flex items-start gap-2">
@@ -216,7 +213,7 @@ export default function HowItWorksSection() {
                         </svg>
                       </span>
                       <p className="text-[11px] text-[#64748B]">
-                        Starkt: Systematisk anamnestagning med rätt fokusområden
+                        {t("step3.strong1")}
                       </p>
                     </div>
                     <div className="flex items-start gap-2">
@@ -227,8 +224,7 @@ export default function HowItWorksSection() {
                         </svg>
                       </span>
                       <p className="text-[11px] text-[#64748B]">
-                        Missat: Allergianamnes var ofullständig &mdash; viktigt
-                        för läkemedelsval
+                        {t("step3.missed")}
                       </p>
                     </div>
                     <div className="flex items-start gap-2">
@@ -238,8 +234,7 @@ export default function HowItWorksSection() {
                         </svg>
                       </span>
                       <p className="text-[11px] text-[#64748B]">
-                        Starkt: Korrekt avgörande mellan viral och bakteriell
-                        genes
+                        {t("step3.strong2")}
                       </p>
                     </div>
                   </div>

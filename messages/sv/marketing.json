@@ -1,0 +1,183 @@
+{
+  "nav": {
+    "mainNavLabel": "Huvudmeny",
+    "features": "Funktioner",
+    "howItWorks": "Hur det fungerar",
+    "pricing": "Priser",
+    "getStarted": "Kom igång",
+    "dashboard": "Dashboard",
+    "menuLabel": "Meny",
+    "mobileMenuLabel": "Mobilmeny"
+  },
+  "layout": {
+    "skipToContent": "Hoppa till innehåll"
+  },
+  "hero": {
+    "badge": "AI-driven medicinsk träning",
+    "headingLine1": "Klinisk träning",
+    "headingLine2": "med AI‑patienter",
+    "subheading": "Träna på realistiska patientfall, utveckla diagnostiska färdigheter och få strukturerad återkoppling på varje kliniskt beslut du tar.",
+    "cta": "Börja träna gratis",
+    "stat1Title": "Helt gratis",
+    "stat1Sub": "under beta",
+    "stat2Title": "AI-patienter",
+    "stat2Sub": "realistiska fall",
+    "stat3Title": "OSCE-feedback",
+    "stat3Sub": "på varje beslut",
+    "mockup": {
+      "patientLabel": "Patient",
+      "patientMeta": "62 år · Akut hjärtinfarkt",
+      "active": "Aktiv",
+      "message1": "Jag har ont i bröstet och känner mig yr.",
+      "message2": "Berätta mer om smärtan. Var sitter den och hur länge har du haft besvär?",
+      "message3": "Det började för ungefär 30 minuter sedan. Smärtan är tryckande mitt i bröstet och strålar ut i vänster arm.",
+      "message4": "Har du någon tidigare hjärtsjukdom?",
+      "typingSr": "Patienten skriver...",
+      "inputPlaceholder": "Ställ nästa fråga...",
+      "send": "Skicka",
+      "aiPowered": "AI-drivet"
+    }
+  },
+  "features": {
+    "badge": "Plattform",
+    "heading": "Allt du behöver för att tänka som en läkare",
+    "subheading": "En komplett plattform för att träna och perfektera dina kliniska färdigheter — från anamnes till diagnos.",
+    "card1": {
+      "caseTitle": "Akut bröstsmärta",
+      "caseMeta": "Kardiologi · Medel · 45 min",
+      "status": "Pågående",
+      "message1": "Jag har haft väldigt ont i bröstet sedan igår kväll.",
+      "message2": "Kan du beskriva smärtan? Strålar den ut någonstans?",
+      "message3": "Det känns som en tryckkänsla, strålar mot vänster arm och käke.",
+      "title": "AI-patientsamtal",
+      "body": "Intervjua realistiska AI-patienter med klinisk data, vitalparametrar och labbsvar — precis som på akutmottagningen."
+    },
+    "card2": {
+      "label": "Differentialdiagnostik",
+      "dx1": "Akut hjärtinfarkt",
+      "dx2": "Instabil angina",
+      "dx3": "Lungödem",
+      "dx4": "Aortadissektion",
+      "tag1": "ST-höjning V2-V4",
+      "tag2": "Troponin ↑",
+      "title": "Kliniskt resonemang",
+      "body": "Bygg differentialdiagnoser utifrån symtom, labbresultat och EKG — samma process som i kliniken."
+    },
+    "card3": {
+      "label": "Prestation per kategori",
+      "cat1": "Anamnestagning",
+      "cat2": "Fysisk undersökning",
+      "cat3": "Differentialdiagnostik",
+      "cat4": "Behandlingsplanering",
+      "title": "Utvärderingar",
+      "body": "Följ din prestation över tid med detaljerad återkoppling per kategori och trendanalys."
+    },
+    "card4": {
+      "label": "Fallbibliotek — 150+ kliniska scenarier",
+      "case1Title": "Akut hjärtinfarkt",
+      "case1Meta": "Kardiologi · 45 min",
+      "case1Tag": "Medel",
+      "case2Title": "Typ 2 Diabetes-hantering",
+      "case2Meta": "Endokrinologi · 30 min",
+      "case2Tag": "Nybörjare",
+      "case3Title": "Samhällsförvärvad pneumoni",
+      "case3Meta": "Lungmedicin · 40 min",
+      "case3Tag": "Medel",
+      "title": "150+ patientfall",
+      "body": "Alla 6 specialiteter från plattformen — Kardiologi, Endokrinologi, Lungmedicin, Kirurgi, Neurologi och Akutmedicin."
+    }
+  },
+  "howItWorks": {
+    "badge": "Process",
+    "heading": "Effektiv träning i tre steg",
+    "step1": {
+      "title": "Välj ett patientfall",
+      "body": "Bläddra i vårt bibliotek och välj ett fall baserat på specialitet, svårighetsgrad eller dina lärandemål.",
+      "cat1": "Akutmedicin",
+      "cat1Count": "42 fall",
+      "cat2": "Kardiologi",
+      "cat2Count": "31 fall",
+      "cat3": "Pediatrik",
+      "cat3Count": "28 fall",
+      "cat4": "Internmedicin",
+      "cat4Count": "49 fall"
+    },
+    "step2": {
+      "title": "Genomför intervjun",
+      "body": "Ta anamnes, beställ tester och fastställ en diagnos. AI-patienten svarar realistiskt på dina frågor och reagerar på varje kliniskt beslut.",
+      "patientName": "Björn Nilsson, 58M",
+      "patientMeta": "Andningssvårigheter, 2 veckor",
+      "yourQuestionLabel": "Din fråga:",
+      "yourQuestion": "”Har du haft några förkylningssymtom nyligen?”",
+      "patientAnswerLabel": "Patientens svar:",
+      "patientAnswer": "”Nej, inte direkt. Men jag har hostat en del, särskilt på morgonen. Jag har rökt i 30 år, men slutade för två år sedan.”",
+      "quickOrderLabel": "Snabborder",
+      "order1": "Spirometri",
+      "order2": "Lungröntgen",
+      "order3": "CRP",
+      "addTest": "+ Lägg till test"
+    },
+    "step3": {
+      "title": "Få återkoppling",
+      "body": "Få detaljerad feedback på din prestation och lär dig av varje fall. Diagnostika jämför ditt tillvägagångssätt med expertvägar och visar exakt var ditt tänkande avvek.",
+      "caseClosed": "Fall avslutat",
+      "totalTime": "12m 47s totalt",
+      "yourDiagnosis": "Din diagnos",
+      "correct": "Korrekt",
+      "diagnosisText": "Akut sinuit med bakteriell överinfektion",
+      "expertFeedback": "Expertåterkoppling",
+      "strong1": "Starkt: Systematisk anamnestagning med rätt fokusområden",
+      "missed": "Missat: Allergianamnes var ofullständig — viktigt för läkemedelsval",
+      "strong2": "Starkt: Korrekt avgörande mellan viral och bakteriell genes"
+    }
+  },
+  "socialProof": {
+    "badge": "Tidig beta",
+    "heading": "Var med och forma verktyget från början",
+    "subheading": "Diagnostika är i tidig beta och byggs aktivt tillsammans med läkarstudenter. Allt är gratis under betan — gå med, träna fritt och berätta vad som saknas.",
+    "points": [
+      {
+        "title": "Realistiska AI-patienter",
+        "body": "Öva anamnes, beställ undersökningar och ställ diagnos i en riskfri miljö som svarar som en riktig patient."
+      },
+      {
+        "title": "Strukturerad OSCE-feedback",
+        "body": "Få bedömning per rubric-område — anamnes, undersökningar, kliniskt resonemang och åtgärd — på varje fall du gör."
+      },
+      {
+        "title": "Din feedback formar produkten",
+        "body": "Som tidig användare påverkar du direkt vilka fall, funktioner och förbättringar vi bygger härnäst."
+      }
+    ],
+    "cta": "Gå med i betan — gratis"
+  },
+  "betaPricing": {
+    "badge": "Prissättning",
+    "heading": "Helt gratis under betan",
+    "subheading": "Medan vi bygger Diagnostika tillsammans med tidiga användare är allt gratis och fullt upplåst. Betalda planer kan komma längre fram — men inte under betan.",
+    "priceSuffix": "under hela betan",
+    "included": [
+      "Obegränsad träning på alla patientfall",
+      "Full AI-feedback per OSCE-rubrikområde",
+      "Sessionshistorik och utvärderingar",
+      "Inga betalningar, inget kort krävs"
+    ],
+    "cta": "Skapa gratis konto"
+  },
+  "cta": {
+    "heading": "Redo att förbättra ditt kliniska resonemang?",
+    "subheading": "Skapa ett gratis konto och börja träna på riktiga patientfall — fritt och obegränsat under betan.",
+    "button": "Börja träna nu"
+  },
+  "trustedBy": {
+    "label": "Används av medicinstudenter på 30+ lärosäten"
+  },
+  "footer": {
+    "tagline": "AI-driven klinisk träning för nästa generation läkare.",
+    "aboutHeading": "Om Diagnostika",
+    "legalHeading": "Juridiskt",
+    "privacyPolicy": "Integritetspolicy",
+    "termsOfService": "Användarvillkor",
+    "copyright": "© 2026 Diagnostika. Alla rättigheter förbehållna."
+  }
+}

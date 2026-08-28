@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import Logo from "@/components/Logo";
 import { LocaleToggle } from "@/components/LocaleToggle";
 
@@ -10,6 +11,7 @@ const SCROLL_THRESHOLD = 80;
 const SCROLL_DELTA = 4;
 
 export default function Navbar({ isSignedIn = false }: { isSignedIn?: boolean }) {
+  const t = useTranslations("marketing.nav");
   const [menuOpen, setMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -133,7 +135,7 @@ export default function Navbar({ isSignedIn = false }: { isSignedIn?: boolean })
         <nav
           ref={navRef}
           id="mainNav"
-          aria-label="Huvudmeny"
+          aria-label={t("mainNavLabel")}
           className="mx-auto flex items-center justify-between max-w-[1400px] w-full rounded-xl px-4 md:px-8 lg:px-16 py-3 border border-transparent bg-transparent shadow-none"
         >
           <a
@@ -151,19 +153,19 @@ export default function Navbar({ isSignedIn = false }: { isSignedIn?: boolean })
               href="#funktioner"
               className="text-[13px] font-medium text-[#64748B] hover:text-[#1D3557] transition-colors duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]"
             >
-              Funktioner
+              {t("features")}
             </a>
             <a
               href="#hur-det-fungerar"
               className="text-[13px] font-medium text-[#64748B] hover:text-[#1D3557] transition-colors duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]"
             >
-              Hur det fungerar
+              {t("howItWorks")}
             </a>
             <a
               href="#priser"
               className="text-[13px] font-medium text-[#64748B] hover:text-[#1D3557] transition-colors duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]"
             >
-              Priser
+              {t("pricing")}
             </a>
             <LocaleToggle />
           </div>
@@ -173,7 +175,7 @@ export default function Navbar({ isSignedIn = false }: { isSignedIn?: boolean })
               href="/dashboard"
               className="hidden md:inline-flex items-center gap-2 bg-[#1D3557] text-white text-[13px] font-semibold rounded-full pl-4 pr-1.5 py-1.5 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-[#1D3557] active:scale-[0.98] group"
             >
-              <span>Dashboard</span>
+              <span>{t("dashboard")}</span>
               <span className="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5 group-hover:-translate-y-[1px] group-hover:scale-105">
                 <svg
                   width="14"
@@ -195,7 +197,7 @@ export default function Navbar({ isSignedIn = false }: { isSignedIn?: boolean })
               href="/sign-up"
               className="hidden md:inline-flex items-center gap-2 bg-[#457b9d] text-white text-[13px] font-semibold rounded-full pl-4 pr-1.5 py-1.5 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-[#1D3557] active:scale-[0.98] group"
             >
-              <span>Kom igång</span>
+              <span>{t("getStarted")}</span>
               <span className="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5 group-hover:-translate-y-[1px] group-hover:scale-105">
                 <svg
                   width="14"
@@ -218,7 +220,7 @@ export default function Navbar({ isSignedIn = false }: { isSignedIn?: boolean })
           <button
             ref={hamburgerRef}
             className="md:hidden flex items-center justify-center ham-btn cursor-pointer"
-            aria-label="Meny"
+            aria-label={t("menuLabel")}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             onClick={toggleMenu}
@@ -240,7 +242,7 @@ export default function Navbar({ isSignedIn = false }: { isSignedIn?: boolean })
         id="mobile-menu"
         role="dialog"
         aria-modal="true"
-        aria-label="Mobilmeny"
+        aria-label={t("mobileMenuLabel")}
         aria-hidden={!menuOpen}
         inert={!menuOpen}
         className={`fixed inset-0 z-30 bg-white/[0.97] flex items-center justify-center transition-opacity duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]${menuOpen ? " opacity-100" : " opacity-0 pointer-events-none"}`}
@@ -253,21 +255,21 @@ export default function Navbar({ isSignedIn = false }: { isSignedIn?: boolean })
             className="menu-link text-2xl font-semibold"
             onClick={closeMenu}
           >
-            Funktioner
+            {t("features")}
           </a>
           <a
             href="#hur-det-fungerar"
             className="menu-link text-2xl font-semibold"
             onClick={closeMenu}
           >
-            Hur det fungerar
+            {t("howItWorks")}
           </a>
           <a
             href="#priser"
             className="menu-link text-2xl font-semibold"
             onClick={closeMenu}
           >
-            Priser
+            {t("pricing")}
           </a>
           <LocaleToggle className="menu-link text-2xl font-semibold" />
           <Link
@@ -275,7 +277,7 @@ export default function Navbar({ isSignedIn = false }: { isSignedIn?: boolean })
             className="menu-link mt-4 inline-flex items-center gap-2 bg-[#1D3557] text-white rounded-full px-7 py-3.5 text-base font-semibold"
             onClick={closeMenu}
           >
-            {isSignedIn ? "Dashboard" : "Kom igång"}
+            {isSignedIn ? t("dashboard") : t("getStarted")}
             <svg
               width="16"
               height="16"

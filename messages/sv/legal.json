@@ -1,0 +1,10 @@
+{
+  "privacyPolicy": {
+    "title": "Integritetspolicy",
+    "fallback": "# Integritetspolicy\n\n*Denna sida fylls med innehåll innan publik launch. Tills dess, kontakta privacy@diagnostika.se vid frågor.*"
+  },
+  "termsOfService": {
+    "title": "Användarvillkor",
+    "fallback": "# Användarvillkor\n\n*Denna sida fylls med innehåll innan publik launch. Tills dess, kontakta privacy@diagnostika.se vid frågor.*"
+  }
+}

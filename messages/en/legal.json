@@ -1,0 +1,10 @@
+{
+  "privacyPolicy": {
+    "title": "Privacy Policy",
+    "fallback": "# Privacy Policy\n\n*This page will be filled in before public launch. Until then, contact privacy@diagnostika.se with questions.*"
+  },
+  "termsOfService": {
+    "title": "Terms of Service",
+    "fallback": "# Terms of Service\n\n*This page will be filled in before public launch. Until then, contact privacy@diagnostika.se with questions.*"
+  }
+}

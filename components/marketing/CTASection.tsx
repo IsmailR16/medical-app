@@ -1,6 +1,9 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
-export default function CTASection() {
+export default async function CTASection() {
+  const t = await getTranslations("marketing.cta");
+
   return (
     <section
       aria-labelledby="cta-heading"
@@ -16,18 +19,17 @@ export default function CTASection() {
           id="cta-heading"
           className="reveal text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-[-0.035em] leading-[1.1] max-w-3xl mx-auto"
         >
-          Redo att förbättra ditt kliniska resonemang?
+          {t("heading")}
         </h2>
         <p className="reveal reveal-d1 mt-5 text-base md:text-lg leading-relaxed text-[#64748B] max-w-[50ch] mx-auto">
-          Skapa ett gratis konto och börja träna på riktiga patientfall — fritt
-          och obegränsat under betan.
+          {t("subheading")}
         </p>
         <div className="reveal reveal-d2 mt-10">
           <Link
             href="/sign-up"
             className="group inline-flex items-center gap-3 bg-[#1D3557] text-white text-[15px] font-semibold rounded-full pl-7 pr-2.5 py-3 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-[#457B9D] active:scale-[0.98]"
           >
-            <span>Börja träna nu</span>
+            <span>{t("button")}</span>
             <span className="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5 group-hover:-translate-y-[1px] group-hover:scale-105">
               <svg
                 width="16"

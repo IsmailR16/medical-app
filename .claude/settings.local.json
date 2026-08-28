@@ -2,7 +2,8 @@
   "permissions": {
     "allow": [
       "WebSearch",
-      "Bash(git revert *)"
+      "Bash(git revert *)",
+      "Bash(npm run *)"
     ]
   }
 }

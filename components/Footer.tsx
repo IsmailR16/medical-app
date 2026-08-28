@@ -1,7 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
+import { getTranslations } from "next-intl/server";
 
-export default function Footer() {
+export default async function Footer() {
+  const t = await getTranslations("marketing");
+
   return (
     <footer className="bg-[#1D3557] text-white/70">
       <div className="mx-auto max-w-[1400px] px-6 py-16 md:py-20">
@@ -13,7 +16,7 @@ export default function Footer() {
               <span className="text-[15px] font-bold tracking-tight text-white">Diagnostika</span>
             </div>
             <p className="text-[13px] leading-relaxed text-white/70 max-w-xs">
-              AI-driven klinisk träning för nästa generation läkare.
+              {t("footer.tagline")}
             </p>
             <a
               href="mailto:kontakt@diagnostika.se"
@@ -26,7 +29,7 @@ export default function Footer() {
           {/* Om Diagnostika */}
           <div className="md:col-span-2 md:col-start-9">
             <p className="text-[11px] uppercase tracking-[0.15em] font-semibold text-white/50 mb-4">
-              Om Diagnostika
+              {t("footer.aboutHeading")}
             </p>
             <ul className="space-y-2.5">
               <li>
@@ -34,7 +37,7 @@ export default function Footer() {
                   href="#funktioner"
                   className="text-[13px] hover:text-white transition-colors duration-300"
                 >
-                  Funktioner
+                  {t("nav.features")}
                 </a>
               </li>
               <li>
@@ -42,7 +45,7 @@ export default function Footer() {
                   href="#hur-det-fungerar"
                   className="text-[13px] hover:text-white transition-colors duration-300"
                 >
-                  Hur det fungerar
+                  {t("nav.howItWorks")}
                 </a>
               </li>
               <li>
@@ -50,7 +53,7 @@ export default function Footer() {
                   href="#priser"
                   className="text-[13px] hover:text-white transition-colors duration-300"
                 >
-                  Priser
+                  {t("nav.pricing")}
                 </a>
               </li>
             </ul>
@@ -59,7 +62,7 @@ export default function Footer() {
           {/* Juridiskt */}
           <div className="md:col-span-2 md:col-start-11">
             <p className="text-[11px] uppercase tracking-[0.15em] font-semibold text-white/50 mb-4">
-              Juridiskt
+              {t("footer.legalHeading")}
             </p>
             <ul className="space-y-2.5">
               <li>
@@ -67,7 +70,7 @@ export default function Footer() {
                   href="/integritetspolicy"
                   className="text-[13px] hover:text-white transition-colors duration-300"
                 >
-                  Integritetspolicy
+                  {t("footer.privacyPolicy")}
                 </Link>
               </li>
               <li>
@@ -75,7 +78,7 @@ export default function Footer() {
                   href="/anvandarvillkor"
                   className="text-[13px] hover:text-white transition-colors duration-300"
                 >
-                  Användarvillkor
+                  {t("footer.termsOfService")}
                 </Link>
               </li>
             </ul>
@@ -85,7 +88,7 @@ export default function Footer() {
         {/* Social + copyright */}
         <div className="mt-16 border-t border-white/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-[12px] text-white/50">
-            &copy; 2026 Diagnostika. Alla rättigheter förbehållna.
+            {t("footer.copyright")}
           </p>
           {/* Social placeholders — not yet linked. Decorative spans (no href),
               hidden from assistive tech until real profiles exist. Avoids the
