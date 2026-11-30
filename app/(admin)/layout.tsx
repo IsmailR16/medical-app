@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { JetBrains_Mono } from "next/font/google";
-import { ClerkProvider } from "@clerk/nextjs";
+import { LocalizedClerkProvider } from "@/components/LocalizedClerkProvider";
 import NextTopLoader from "nextjs-toploader";
 import { getAdminUserId } from "@/lib/auth/admin";
 import { getOrCreateUser } from "@/lib/auth/user";
@@ -36,7 +36,7 @@ export default async function AdminLayout({
   const email = user?.email ?? "";
 
   return (
-    <ClerkProvider>
+    <LocalizedClerkProvider>
       <NextTopLoader
         color="#457b9d"
         height={2.5}
@@ -52,6 +52,6 @@ export default async function AdminLayout({
           <main className="flex-1 min-w-0">{children}</main>
         </div>
       </div>
-    </ClerkProvider>
+    </LocalizedClerkProvider>
   );
 }

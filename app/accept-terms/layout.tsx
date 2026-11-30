@@ -1,4 +1,4 @@
-import { ClerkProvider } from "@clerk/nextjs";
+import { LocalizedClerkProvider } from "@/components/LocalizedClerkProvider";
 import ToastProvider from "@/components/ToastProvider";
 
 export default function AcceptTermsLayout({
@@ -7,9 +7,9 @@ export default function AcceptTermsLayout({
   children: React.ReactNode;
 }) {
   return (
-    <ClerkProvider>
+    <LocalizedClerkProvider>
       <ToastProvider />
       {children}
-    </ClerkProvider>
+    </LocalizedClerkProvider>
   );
 }

@@ -1,9 +1,9 @@
-import { ClerkProvider } from "@clerk/nextjs";
+import { LocalizedClerkProvider } from "@/components/LocalizedClerkProvider";
 
 export default function AuthLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <ClerkProvider>{children}</ClerkProvider>;
+  return <LocalizedClerkProvider>{children}</LocalizedClerkProvider>;
 }

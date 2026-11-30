@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { stripe, BASE_URL } from "@/lib/stripe";
 import { auth } from "@clerk/nextjs/server";
+import { getAppLocale } from "@/i18n/request";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 
 /**
@@ -43,6 +44,7 @@ export async function POST() {
 
     // Create a Stripe Billing Portal session
     const portalSession = await stripe.billingPortal.sessions.create({
+      locale: await getAppLocale(),
       customer: user.stripe_customer_id,
       return_url: `${BASE_URL}/dashboard`,
     });

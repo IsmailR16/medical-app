@@ -4,7 +4,7 @@ import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
 import { setLocaleAction } from "@/lib/i18n/actions";
-import type { Locale } from "@/i18n/request";
+import type { Locale } from "@/i18n/config";
 
 /** Shared toggle logic for the sidebar and marketing-nav language switchers. */
 export function useLocaleSwitch() {

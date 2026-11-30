@@ -25,6 +25,7 @@ import {
 import { useSidebarCtx } from "./SidebarContext";
 import { FeedbackButton } from "./FeedbackButton";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { canSwitchLocale } from "@/i18n/config";
 
 const navItems = [
   { path: "/dashboard", labelKey: "dashboard", icon: LayoutDashboard },
@@ -209,7 +210,7 @@ export function AppSidebar({ user }: AppSidebarProps) {
 
           <FeedbackButton collapsed={collapsed} mobileOpen={mobileOpen} />
 
-          <LanguageSwitcher collapsed={collapsed} mobileOpen={mobileOpen} />
+          {canSwitchLocale && <LanguageSwitcher collapsed={collapsed} mobileOpen={mobileOpen} />}
 
           <button
             onClick={toggleTheme}

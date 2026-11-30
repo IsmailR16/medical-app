@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { JetBrains_Mono } from "next/font/google";
-import { ClerkProvider } from "@clerk/nextjs";
+import { LocalizedClerkProvider } from "@/components/LocalizedClerkProvider";
 import NextTopLoader from "nextjs-toploader";
 import { getOrCreateUser } from "@/lib/auth/user";
 import { AppSidebar } from "@/components/dashboard/AppSidebar";
@@ -61,7 +61,7 @@ export default async function DashboardLayout({
   };
 
   return (
-    <ClerkProvider>
+    <LocalizedClerkProvider>
       <script
         dangerouslySetInnerHTML={{
           __html: `(function(){try{if(localStorage.getItem('theme')==='dark'){document.documentElement.classList.add('dark');}}catch(e){}})();`,
@@ -84,6 +84,6 @@ export default async function DashboardLayout({
           </MainContent>
         </DashboardShell>
       </div>
-    </ClerkProvider>
+    </LocalizedClerkProvider>
   );
 }

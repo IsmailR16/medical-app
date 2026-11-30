@@ -2,6 +2,7 @@ import { getPriceId } from '@/lib/plans.server';
 import { NextRequest, NextResponse } from 'next/server';
 import { stripe, BASE_URL } from '@/lib/stripe';
 import { auth, currentUser } from '@clerk/nextjs/server';
+import { getAppLocale } from '@/i18n/request';
 
 export async function POST(request: NextRequest) {
 
@@ -34,6 +35,7 @@ export async function POST(request: NextRequest) {
     }
 
     const session = await stripe.checkout.sessions.create({
+      locale: await getAppLocale(),
       payment_method_types: ["card"],
       line_items: [
         {
