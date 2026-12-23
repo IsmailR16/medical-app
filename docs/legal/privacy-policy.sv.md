@@ -36,6 +36,7 @@ Diagnostika **är inte** ett medicintekniskt instrument, ett kliniskt beslutsst�
 ### 3.2 När du använder tjänsten
 - Vilka patientfall du startat, slutfört och fått feedback på
 - Innehållet i dina chattkonversationer med AI-patienten
+- Om du väljer en röstintervju skickas ljudet från din mikrofon direkt till OpenAI i realtid. Diagnostika lagrar ingen ljudinspelning. Utkastet till utskriften sparas tillfälligt i webbläsarfliken. De repliker du väljer att spara läggs till i fallhistoriken för återkoppling.
 - Din inlämnade primära diagnos, differentialdiagnoser, handläggningsplan och resonemang
 - Vilka undersökningar du beställt under en session
 - Den feedback (poäng, betyg, sammanfattning) som genereras efter inlämning

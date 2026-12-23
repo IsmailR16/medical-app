@@ -27,6 +27,15 @@ const patientSchema = z.object({
 
 export const simulationSchema = z.object({
   patient: patientSchema,
+  speaker: z.object({
+    role: z.enum(["patient", "mother", "father", "caregiver"]),
+    gender: z.enum(["male", "female", "neutral"]).optional(),
+    age: z.number().int().min(0).max(120).optional(),
+    style: z.string().max(500).optional(),
+  }).optional(),
+  known_facts: z.record(z.string().min(1).max(100), z.union([
+    z.string().max(500), z.number(), z.boolean(),
+  ])).optional(),
   opening_message: z.string().min(1, "opening_message saknas"),
   persona: recordSchema.optional(),
   clinical_data: recordSchema.optional(),

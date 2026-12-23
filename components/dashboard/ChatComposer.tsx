@@ -1,33 +1,41 @@
 "use client";
 
-import { useRef, useState, useCallback, useEffect } from "react";
+import { useRef, useState, useCallback, useEffect, type Dispatch, type SetStateAction } from "react";
 import toast from "react-hot-toast";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Send } from "lucide-react";
 import { ChatBubble } from "@/components/dashboard/ChatBubble";
+import { VoiceInterviewControls, type VoiceInterview } from "./VoiceInterviewControls";
 import type { MessageRow } from "@/lib/db/dashboard";
 
 interface ChatComposerProps {
   sessionId: string;
-  initialMessages: MessageRow[];
+  messages: MessageRow[];
+  setMessages: Dispatch<SetStateAction<MessageRow[]>>;
+  voice?: VoiceInterview;
   sessionStatus: string;
 }
 
 export function ChatComposer({
   sessionId,
-  initialMessages,
+  messages,
+  setMessages,
+  voice,
   sessionStatus,
 }: ChatComposerProps) {
   const t = useTranslations("dashboard.chatComposer");
+  const tVoice = useTranslations("dashboard.voiceInterview");
   const locale = useLocale();
-  const [messages, setMessages] = useState<MessageRow[]>(initialMessages);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const isActive = sessionStatus === "active";
+  const voiceBusy = !!voice && voice.status !== "idle";
+  const lastMessageId = messages.at(-1)?.id;
+  const lastSpokenText = voice?.turns.at(-1)?.content;
 
   // Auto-grow the textarea with content up to a max, then scroll internally
   // (WhatsApp-style). Recomputed whenever `input` changes, incl. after a send
@@ -43,13 +51,13 @@ export function ChatComposer({
   useEffect(() => {
     scrollRef.current?.scrollTo({
       top: scrollRef.current.scrollHeight,
-      behavior: "smooth",
+      behavior: voiceBusy ? "auto" : "smooth",
     });
-  }, [messages[messages.length - 1]?.id]);
+  }, [lastMessageId, lastSpokenText, voiceBusy]);
 
   const sendMessage = useCallback(async () => {
     const content = input.trim();
-    if (!content || sending || !isActive) return;
+    if (!content || sending || !isActive || voiceBusy) return;
 
     setSending(true);
     setInput("");
@@ -124,7 +132,7 @@ export function ChatComposer({
       setSending(false);
       inputRef.current?.focus();
     }
-  }, [input, sending, isActive, sessionId, t]);
+  }, [input, sending, isActive, sessionId, setMessages, t, voiceBusy]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -135,9 +143,11 @@ export function ChatComposer({
 
   return (
     <div className="bg-white rounded-2xl border border-[#1d3557]/[0.06] shadow-[0_2px_8px_-4px_rgba(29,53,87,0.06)] h-[600px] lg:h-full flex flex-col overflow-hidden">
-      <div className="border-b border-[#1d3557]/[0.04] px-6 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1d3557]/[0.04] px-6 py-4">
         <h2 className="text-[15px] font-bold text-[#1d3557] tracking-tight">{t("interviewHeading")}</h2>
+        {voice && <VoiceInterviewControls voice={voice} disabled={sending} />}
       </div>
+      {voice?.error && <p role="alert" className="px-6 py-2 bg-amber-50 text-sm text-amber-900">{voice.error}</p>}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Messages */}
         <div ref={scrollRef} className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden p-6">
@@ -152,6 +162,17 @@ export function ChatComposer({
                   minute: "2-digit",
                 })}
               />
+            ))}
+            {voice?.turns.map((turn) => (
+              <div key={turn.id}>
+                <div id={`voice-${turn.id}`}><ChatBubble role={turn.role} content={turn.content} /></div>
+                {voice.status === "review" && (
+                  <label className="mb-4 -mt-2 flex items-center gap-2 text-xs text-[#435467]">
+                    <input type="checkbox" aria-describedby={`voice-${turn.id}`} checked={!voice.omitted.includes(turn.id)} onChange={() => voice.toggleTurn(turn.id)} />
+                    {tVoice("include")}
+                  </label>
+                )}
+              </div>
             ))}
             {sending && (
               <div className="flex justify-start mb-4" role="status" aria-live="polite">
@@ -172,7 +193,14 @@ export function ChatComposer({
         </div>
 
         {/* Input */}
-        {isActive ? (
+        {isActive && voiceBusy && voice ? (
+          <div role="status" className="border-t bg-[#F9FAFB] px-5 py-3 text-center text-sm text-[#435467]">
+            {voice.status === "active" ? tVoice(voice.muted ? "muted" : "listening") :
+              voice.status === "connecting" ? tVoice("connecting") :
+              voice.status === "review" ? tVoice("review") :
+              voice.status === "unsaved" ? tVoice("unsaved") : tVoice(voice.status === "saving" ? "saving" : "finishing")}
+          </div>
+        ) : isActive ? (
           <div className="border-t border-[#1d3557]/[0.04] p-4 bg-white">
             <div className="flex items-end gap-2">
               <textarea

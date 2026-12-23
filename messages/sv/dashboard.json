@@ -139,6 +139,7 @@
     "loadMore": "Visa fler"
   },
   "sessionHeader": {
+    "savingInterview": "Sparar intervjun…",
     "pageTitle": "Session",
     "submitDiagnosis": "Lämna in diagnos"
   },
@@ -199,6 +200,29 @@
   "chatBubble": {
     "submittedAssessment": "Inlämnad bedömning",
     "systemLabel": "Diagnostika-systemet"
+  },
+  "voiceInterview": {
+    "open": "Prata med patienten",
+    "disclosure": "Du hör en AI-genererad röst. När du startar skickas mikrofonljudet till OpenAI. Du granskar och väljer vilka repliker som sparas i fallhistoriken för återkoppling.",
+    "fictionalOnly": "Prata bara om det fiktiva fallet. Samtalet kan pågå i upp till tio minuter. Du kan tysta mikrofonen eller avsluta tidigare.",
+    "useText": "Fortsätt skriva",
+    "start": "Starta röstsamtal",
+    "cancel": "Avbryt",
+    "mute": "Tysta mikrofonen",
+    "unmute": "Slå på mikrofonen",
+    "end": "Avsluta röstsamtal",
+    "connecting": "Ansluter till patienten…",
+    "listening": "Mikrofonen är på. Du kan prata med patienten.",
+    "muted": "Din mikrofon är avstängd.",
+    "finishing": "Avslutar röstsamtalet…",
+    "saving": "Sparar utskriften…",
+    "review": "Granska utskriften. Avmarkera repliker som blev fel eller som du inte hörde. Spara sedan intervjun.",
+    "include": "Ta med repliken i bedömningen",
+    "save": "Spara röstintervju",
+    "unsaved": "Samtalet har avslutats. Spara texten innan du fortsätter.",
+    "retrySave": "Försök spara igen",
+    "discard": "Kasta utkast",
+    "discardConfirm": "Vill du kasta den osparade röstutskriften i den här fliken?"
   },
   "chatComposer": {
     "interviewHeading": "Intervju",

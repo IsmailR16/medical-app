@@ -139,6 +139,7 @@
     "loadMore": "Show more"
   },
   "sessionHeader": {
+    "savingInterview": "Saving interview…",
     "pageTitle": "Session",
     "submitDiagnosis": "Submit diagnosis"
   },
@@ -199,6 +200,29 @@
   "chatBubble": {
     "submittedAssessment": "Submitted assessment",
     "systemLabel": "Diagnostika system"
+  },
+  "voiceInterview": {
+    "open": "Speak with the patient",
+    "disclosure": "You will hear an AI-generated voice. Starting sends microphone audio to OpenAI. You review and choose which lines to save in your case history for feedback.",
+    "fictionalOnly": "Discuss only the fictional case. The call lasts up to ten minutes. You can mute your microphone or end the call earlier.",
+    "useText": "Continue typing",
+    "start": "Start voice call",
+    "cancel": "Cancel",
+    "mute": "Mute microphone",
+    "unmute": "Unmute microphone",
+    "end": "End voice call",
+    "connecting": "Connecting to the patient…",
+    "listening": "Your microphone is on. You can speak with the patient.",
+    "muted": "Your microphone is muted.",
+    "finishing": "Finishing the interview…",
+    "saving": "Saving the transcript…",
+    "review": "Review the transcript. Uncheck lines that were misheard or never played, then save the interview.",
+    "include": "Include this line in the assessment",
+    "save": "Save voice interview",
+    "unsaved": "The call has ended. Save the transcript to continue.",
+    "retrySave": "Retry saving",
+    "discard": "Discard draft",
+    "discardConfirm": "Discard the unsaved voice transcript in this tab?"
   },
   "chatComposer": {
     "interviewHeading": "Interview",

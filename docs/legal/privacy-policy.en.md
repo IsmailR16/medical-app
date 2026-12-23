@@ -36,6 +36,7 @@ Diagnostika **is not** a medical device, a clinical decision-support tool, or a 
 ### 3.2 When you use the service
 - Which patient cases you have started, completed, and received feedback on
 - The content of your chat conversations with the AI patient
+- If you choose a voice interview, microphone audio goes directly to OpenAI in real time. Diagnostika does not store an audio recording. A transcript draft is kept temporarily in your browser tab. Lines you choose to save are added to your case history for feedback.
 - Your submitted primary diagnosis, differential diagnoses, management plan, and reasoning
 - Which investigations you ordered during a session
 - The feedback (score, grade, summary) generated after submission
