@@ -1,43 +1,43 @@
 import "server-only";
 import OpenAI from "openai";
+import { recordChatUsage, type CostContext } from "@/lib/costs/ledger";
 import { buildPatientSystemPrompt } from "./patient-prompt";
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
-  timeout: 30_000,
+  maxRetries: 0, // Each attempt is recorded explicitly below.
 });
 
-/* ------------------------------------------------------------------ */
-/*  Retry helper                                                       */
-/* ------------------------------------------------------------------ */
-
-/**
- * Retry an OpenAI call on transient failures (5xx, 429 rate-limit, network/timeout).
- * Non-retryable errors (4xx invalid request, schema rejects, auth, etc.) bubble up
- * immediately. Exponential backoff: 1s, 2s.
- */
-async function withRetry<T>(fn: () => Promise<T>, maxRetries = 2): Promise<T> {
-  let lastError: unknown;
-  for (let attempt = 0; attempt <= maxRetries; attempt++) {
-    try {
-      return await fn();
-    } catch (err: unknown) {
-      lastError = err;
-      const status = (err as { status?: number })?.status;
-      const isRetryable =
-        status === 429 ||
-        (typeof status === "number" && status >= 500 && status < 600) ||
-        // network errors / timeouts typically have no HTTP status
-        typeof status !== "number";
-
-      if (!isRetryable || attempt === maxRetries) throw err;
-
-      const delayMs = 1000 * Math.pow(2, attempt); // 1s, 2s
-      console.warn(`OpenAI call failed (attempt ${attempt + 1}/${maxRetries + 1}), retrying in ${delayMs}ms`, err);
-      await new Promise((r) => setTimeout(r, delayMs));
-    }
+async function meteredChat(
+  cost: CostContext,
+  operation: "interview" | "grading_area" | "grading_meta",
+  body: OpenAI.Chat.Completions.ChatCompletionCreateParamsNonStreaming & {
+    model: "gpt-4.1-mini" | "gpt-5.4-mini";
   }
-  throw lastError;
+) {
+  const timeout = operation === "interview" ? 30_000 : 60_000;
+  // Leave time for ledger writes and saving the evaluation in the 150s route.
+  const deadline = Date.now() + 130_000;
+  for (let attempt = 0; ; attempt++) {
+    let completion;
+    try {
+      completion = await openai.chat.completions.create(body, { timeout });
+    } catch (err) {
+      const { status, requestID } = err instanceof OpenAI.APIError ? err : {};
+      await recordChatUsage(cost, operation, body.model, null, requestID);
+      const retryable = status === undefined || [408, 409, 429].includes(status) || status >= 500;
+      const delay = 1000 * 2 ** attempt;
+      if (!retryable || attempt >= 2 || Date.now() + delay + timeout > deadline) throw err;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+      continue;
+    }
+
+    // Capture paid usage even if downstream parsing or saving the answer fails.
+    // Keep metering outside the retry block so a ledger error can't resend a call.
+    const { id, _request_id, usage } = completion;
+    await recordChatUsage(cost, operation, body.model, { id, _request_id, usage });
+    return completion;
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -195,7 +195,8 @@ export interface ConversationMessage {
 
 export async function generatePatientResponse(
   caseContext: CaseContext,
-  conversationHistory: ConversationMessage[]
+  conversationHistory: ConversationMessage[],
+  cost: CostContext
 ): Promise<string> {
   const systemPrompt = buildPatientSystemPrompt(caseContext.simulation);
 
@@ -207,7 +208,7 @@ export async function generatePatientResponse(
     })),
   ];
 
-  const completion = await openai.chat.completions.create({
+  const completion = await meteredChat(cost, "interview", {
     model: "gpt-4.1-mini",
     messages,
     max_tokens: 500,
@@ -358,7 +359,8 @@ function buildEvalContext(
 async function scoreArea(
   areaKey: string,
   areaSpec: unknown,
-  ctx: EvalContext
+  ctx: EvalContext,
+  cost: CostContext
 ): Promise<{ items: { text: string; points: number; max_points: number; note: string }[] }> {
   const systemPrompt = `Du är en medicinsk examinator som poängsätter EN specifik OSCE-rubric-area.
 
@@ -405,26 +407,21 @@ ${ctx.orderedText}
 === STUDENTENS INLÄMNING ===
 ${ctx.submissionText}`;
 
-  const completion = await withRetry(() =>
-    openai.chat.completions.create(
-      {
-        model: "gpt-5.4-mini",
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt },
-        ],
-        // Reasoning tokens count toward this limit — must reserve room for both
-        // reasoning AND output. 4000 = ~2000 reasoning + ~500-1000 output + safety.
-        max_completion_tokens: 4000,
-        // "medium" gave the best quality/speed tradeoff in testing on gpt-5.4-mini.
-        // "low" was tested but gave more variable scoring across runs.
-        reasoning_effort: "medium",
-        seed: 42,
-        response_format: { type: "json_schema", json_schema: AREA_SCHEMA },
-      },
-      { timeout: 60_000 }
-    )
-  );
+  const completion = await meteredChat(cost, "grading_area", {
+    model: "gpt-5.4-mini",
+    messages: [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: userPrompt },
+    ],
+    // Reasoning tokens count toward this limit — must reserve room for both
+    // reasoning AND output. 4000 = ~2000 reasoning + ~500-1000 output + safety.
+    max_completion_tokens: 4000,
+    // "medium" gave the best quality/speed tradeoff in testing on gpt-5.4-mini.
+    // "low" was tested but gave more variable scoring across runs.
+    reasoning_effort: "medium",
+    seed: 42,
+    response_format: { type: "json_schema", json_schema: AREA_SCHEMA },
+  });
 
   const raw = completion.choices[0]?.message?.content;
   if (!raw) {
@@ -452,7 +449,8 @@ interface MetaOutput {
 
 async function generateMeta(
   ctx: EvalContext,
-  autoFailConditions: unknown
+  autoFailConditions: unknown,
+  cost: CostContext
 ): Promise<MetaOutput> {
   const systemPrompt = `Du är en erfaren medicinsk examinator. Bedöm en läkarstudent HOLISTISKT — auto-fail-villkor, om primärdiagnosen är korrekt, samt feedback på svenska.
 
@@ -503,26 +501,21 @@ ${ctx.orderedText}
 === STUDENTENS INLÄMNING ===
 ${ctx.submissionText}`;
 
-  const completion = await withRetry(() =>
-    openai.chat.completions.create(
-      {
-        model: "gpt-5.4-mini",
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt },
-        ],
-        // Reasoning tokens count toward this limit. Meta needs slightly more
-        // headroom than per-area because it synthesizes summary/feedback text.
-        max_completion_tokens: 4000,
-        // Meta requires more nuanced judgment (synonym matching, auto-fail
-        // detection) than per-area scoring. Use "medium" reasoning here.
-        reasoning_effort: "medium",
-        seed: 42,
-        response_format: { type: "json_schema", json_schema: META_SCHEMA },
-      },
-      { timeout: 60_000 }
-    )
-  );
+  const completion = await meteredChat(cost, "grading_meta", {
+    model: "gpt-5.4-mini",
+    messages: [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: userPrompt },
+    ],
+    // Reasoning tokens count toward this limit. Meta needs slightly more
+    // headroom than per-area because it synthesizes summary/feedback text.
+    max_completion_tokens: 4000,
+    // Meta requires more nuanced judgment (synonym matching, auto-fail
+    // detection) than per-area scoring. Use "medium" reasoning here.
+    reasoning_effort: "medium",
+    seed: 42,
+    response_format: { type: "json_schema", json_schema: META_SCHEMA },
+  });
 
   const raw = completion.choices[0]?.message?.content;
   if (!raw) {
@@ -556,7 +549,8 @@ export async function generateEvaluation(
   caseContext: CaseContext,
   conversationHistory: ConversationMessage[],
   orderedItems: string[],
-  submission: StudentSubmission
+  submission: StudentSubmission,
+  cost: CostContext
 ): Promise<EvaluationResult> {
   const rubric = (caseContext.evaluation.rubric ?? {}) as Record<string, unknown>;
   const autoFailConditions = caseContext.evaluation.auto_fail_conditions ?? {};
@@ -595,11 +589,17 @@ export async function generateEvaluation(
 
   const ctx = buildEvalContext(caseContext, conversationHistory, orderedItems, submission);
 
-  // Fan out: N area-scoring calls + 1 meta call, all parallel.
-  const [areaResults, metaResult] = await Promise.all([
-    Promise.all(areaKeys.map((key) => scoreArea(key, rubric[key], ctx))),
-    generateMeta(ctx, autoFailConditions),
-  ]);
+  // Wait for every usage write even when a sibling call or JSON parse fails.
+  const [meta, ...areas] = await Promise.allSettled([
+    generateMeta(ctx, autoFailConditions, cost),
+    ...areaKeys.map((key) => scoreArea(key, rubric[key], ctx, cost)),
+  ] as const);
+  if (meta.status === "rejected") throw meta.reason;
+  const metaResult = meta.value;
+  const areaResults = areas.map((area) => {
+    if (area.status === "rejected") throw area.reason;
+    return area.value;
+  });
 
   // Investigation stewardship: clearly-unnecessary orders reduce ONLY the
   // undersokningar area (raw score), capped at half. So over-ordering can cost

@@ -182,6 +182,8 @@ export async function POST(
     );
   }
 
+  const cost = { sessionId: session.id };
+
   /* ---- Per-session chat-turn cap (submission exempt) ---- */
   if (!submitDiagnosis) {
     const { count: userMsgCount } = await sb
@@ -362,7 +364,8 @@ export async function POST(
         caseContext,
         conversationHistory,
         orderedItems,
-        submission
+        submission,
+        cost
       );
 
       // Save evaluation
@@ -418,7 +421,7 @@ export async function POST(
         grade: evaluation.grade,
       });
     } catch (evalErr) {
-      console.error("Evaluation failed:", evalErr);
+      console.error("Evaluation failed", evalErr instanceof Error ? evalErr.name : "UnknownError");
 
       // Still mark as submitted even if evaluation fails
       revalidateTag(`sessions-${userId}`, "default");
@@ -467,10 +470,11 @@ export async function POST(
   try {
     assistantContent = await generatePatientResponse(
       caseContext,
-      conversationHistory
+      conversationHistory,
+      cost
     );
   } catch (aiErr) {
-    console.error("AI generation failed:", aiErr);
+    console.error("AI generation failed", aiErr instanceof Error ? aiErr.name : "UnknownError");
     assistantContent =
       "Förlåt, jag mår inte så bra just nu och har svårt att svara. Kan du fråga igen?";
   }

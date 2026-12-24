@@ -7,6 +7,7 @@ import type { OrderableSection } from "@/lib/db/dashboard";
 import { ChatBubble } from "@/components/dashboard/ChatBubble";
 import { SessionStatusBadge } from "@/components/dashboard/SessionStatusBadge";
 import { fmtDateTime } from "@/components/admin/ui";
+import { SessionCostSummary } from "@/components/admin/CostSummary";
 
 export const metadata: Metadata = { title: "Session" };
 export const dynamic = "force-dynamic";
@@ -77,6 +78,8 @@ export default async function AdminSessionDetailPage({ params }: PageProps) {
           </Link>
         )}
       </div>
+
+      <SessionCostSummary sessionId={s.id} />
 
       <div className="grid lg:grid-cols-2 gap-6">
         {/* Left column: submission + ordered tests + facit */}

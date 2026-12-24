@@ -33,6 +33,7 @@ export class BrowserVoiceCall {
   private playbackLimit?: number;
   private closeTask?: Promise<void>;
   private confirmed = false;
+  private lastCheckpoint = 0;
   private readonly closed: Promise<void>;
   private confirmClose!: () => void;
 
@@ -104,6 +105,9 @@ export class BrowserVoiceCall {
   private event(raw: string) {
     let e;
     try { e = JSON.parse(raw); } catch { return; }
+    if (e.type === "session.usage.updated" || e.type === "session.closed") {
+      this.checkpoint(e.usage?.seconds, e.type === "session.closed");
+    }
     if (e.type === "session.closed") {
       this.confirmed = true;
       this.confirmClose();
@@ -129,6 +133,18 @@ export class BrowserVoiceCall {
     if (!this.abort.signal.aborted) this.onCaptions();
   }
 
+  private checkpoint(seconds: unknown, final: boolean) {
+    if (!this.token || typeof seconds !== "number" || !Number.isSafeInteger(seconds) ||
+      seconds <= this.lastCheckpoint || (!final && seconds - this.lastCheckpoint < 30)) return;
+    this.lastCheckpoint = seconds;
+    // Keep progress best-effort and separate from the audio and review paths.
+    void fetch(this.url + "/usage", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ voiceToken: this.token, seconds }), keepalive: true,
+      signal: AbortSignal.timeout(6000),
+    }).catch(() => {});
+  }
+
   private async endOnServer() {
     const response = await fetch(this.url + "/end", {
       method: "POST", headers: { "Content-Type": "application/json" },
@@ -143,8 +159,7 @@ export class BrowserVoiceCall {
   }
 
   abandon() {
-    // A navigating page may be frozen before a timer or session.closed fires.
-    if (this.token && !this.confirmed) void this.endOnServer().catch(() => {});
+    // finish() starts the keepalive request before its first await.
     void this.close().catch(() => {});
   }
 
@@ -155,15 +170,21 @@ export class BrowserVoiceCall {
     this.audio.pause();
     this.media?.getTracks().forEach((track) => track.stop());
     try {
-      if (!this.confirmed && this.channel?.readyState === "open") {
-        this.channel.send(JSON.stringify({ type: "session.close" }));
-        await Promise.race([this.closed, new Promise((resolve) => window.setTimeout(resolve, 2200))]);
+      if (!this.confirmed && this.token) {
+        try {
+          await this.endOnServer();
+        } catch (error) {
+          if (this.confirmed) return;
+          if (this.channel?.readyState !== "open") throw error;
+          this.channel.send(JSON.stringify({ type: "session.close" }));
+          await Promise.race([this.closed, new Promise((resolve) => window.setTimeout(resolve, 2200))]);
+          if (!this.confirmed) throw error;
+        }
       }
     } finally {
       this.channel?.close();
       this.peer?.close();
       this.audio.srcObject = null;
-      if (!this.confirmed && this.token) await this.endOnServer();
     }
   }
 }

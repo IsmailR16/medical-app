@@ -2,9 +2,10 @@ import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import WebSocket from "ws";
 import { verifyVoiceToken } from "@/lib/voice/token";
+import { recordVoiceFinal } from "@/lib/costs/ledger";
 
-// Usually the primary WebRTC channel gets session.closed. This fallback also
-// works when a browser loses its media connection after allocating the call.
+// Close over a short-lived authenticated sideband so the server can receive
+// final usage directly. Do not rely on saving the optional transcript.
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { userId } = await auth();
   if (!userId) return new Response(null, { status: 401 });
@@ -13,16 +14,17 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const call = typeof body?.voiceToken === "string" && verifyVoiceToken(body.voiceToken, userId, id);
   if (!call) return new Response(null, { status: 403 });
 
-  const closed = await new Promise<boolean>((resolve) => {
+  const result = await new Promise<{ closed: boolean; usage?: unknown }>((resolve) => {
     const url = "wss://api.openai.com/v1/live/sessions/" + encodeURIComponent(call.liveSessionId) + "/attach";
     const socket = new WebSocket(url, { headers: { Authorization: "Bearer " + process.env.OPENAI_API_KEY }, handshakeTimeout: 5000 });
-    const timer = setTimeout(() => { socket.terminate(); resolve(false); }, 8000);
-    const finish = (ok: boolean) => { clearTimeout(timer); resolve(ok); };
+    const timer = setTimeout(() => { socket.terminate(); resolve({ closed: false }); }, 6000);
+    const finish = (closed: boolean, usage?: unknown) => { clearTimeout(timer); resolve({ closed, usage }); };
     socket.once("open", () => socket.send(JSON.stringify({ type: "session.close" })));
     socket.on("message", (data) => {
       try {
-        if (JSON.parse(data.toString()).type === "session.closed") {
-          finish(true);
+        const event = JSON.parse(data.toString());
+        if (event.type === "session.closed") {
+          finish(true, event.usage);
           socket.close();
         }
       } catch { /* Ignore unrelated frames. */ }
@@ -35,6 +37,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     socket.once("error", () => finish(false));
     socket.once("close", () => finish(false));
   });
-  return closed ? new Response(null, { status: 204 }) :
+  if (result.usage) await recordVoiceFinal(call, result.usage);
+  return result.closed ? new Response(null, { status: 204 }) :
     NextResponse.json({ error: "Rösttjänsten kunde inte bekräfta att samtalet avslutats." }, { status: 502 });
 }

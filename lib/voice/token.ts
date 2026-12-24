@@ -24,6 +24,8 @@ export function verifyVoiceToken(token: string, userId: string, sessionId: strin
     const [payload, sig, extra] = token.split(".");
     if (!sig || extra !== undefined) return null;
     const supplied = Buffer.from(sig, "base64url");
+    // Buffer decoding tolerates trailing punctuation. Accept only the encoding we issue.
+    if (supplied.toString("base64url") !== sig) return null;
     const expected = signature(payload);
     if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) return null;
     const call: VoiceCall = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));

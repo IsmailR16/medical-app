@@ -3,6 +3,8 @@ import { buildPatientSystemPrompt, getSpeaker } from "@/lib/ai/patient-prompt";
 import { voiceUser, loadInterview, reserveVoiceStart, voiceFailure as failure } from "@/lib/voice/interview";
 import { liveVoiceFor } from "@/lib/voice/live-voice";
 import { signVoiceToken } from "@/lib/voice/token";
+import { recordVoiceStart } from "@/lib/costs/ledger";
+import { LIVE_MODEL } from "@/lib/costs/pricing";
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const userId = await voiceUser();
@@ -22,13 +24,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const quota = await reserveVoiceStart(db, userId);
   if (quota) return quota;
 
+  let requestId: string | null = null;
+  let allocated = false;
   try {
     const response = await fetch("https://api.openai.com/v1/live/sessions", {
       method: "POST",
       headers: { Authorization: "Bearer " + process.env.OPENAI_API_KEY, "Content-Type": "application/json" },
       body: JSON.stringify({
         session: {
-          model: "gpt-live-1.1", store: false, delegation: { type: "client" },
+          model: LIVE_MODEL, store: false, delegation: { type: "client" },
           audio: { output: { voice: liveVoiceFor(getSpeaker(simulation)) } },
           instructions: (buildPatientSystemPrompt(simulation, true) +
             "\nPrata naturlig svenska. Använd inga verktyg eller delegeringar.").slice(0, 16384),
@@ -45,21 +49,27 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       cache: "no-store",
       signal: AbortSignal.timeout(20_000),
     });
+    requestId = response.headers.get("x-request-id");
     if (!response.ok) {
-      console.warn("OpenAI Live session setup failed", response.status, response.headers.get("x-request-id"));
+      await recordVoiceStart(sessionId, null, requestId);
+      console.warn("OpenAI Live session setup failed", response.status, requestId);
       return failure(response.status === 401 || response.status === 403 || response.status === 404
         ? "Kontrollera att serverns OpenAI-projekt har tillgång till GPT-Live-1.1."
         : "OpenAI kunde inte starta röstsamtalet. Försök igen senare.", 502);
     }
     const result = await response.json();
-    const liveSessionId = result.session?.id;
-    const sdp = result.transport?.sdp;
-    if (typeof liveSessionId !== "string" || typeof sdp !== "string") {
+    const liveSessionId = result?.session?.id;
+    const sdp = result?.transport?.sdp;
+    const startedAt = Date.now();
+    allocated = typeof liveSessionId === "string" && !!liveSessionId;
+    await recordVoiceStart(sessionId, allocated ? liveSessionId : null, requestId);
+    if (!allocated || typeof sdp !== "string") {
       return failure("Rösttjänsten returnerade ett ogiltigt anslutningssvar.", 502);
     }
-    const voiceToken = signVoiceToken({ sessionId, userId, liveSessionId, startedAt: Date.now() });
+    const voiceToken = signVoiceToken({ sessionId, userId, liveSessionId, startedAt });
     return NextResponse.json({ sdp, liveSessionId, voiceToken }, { headers: { "Cache-Control": "no-store" } });
   } catch {
+    if (!allocated) await recordVoiceStart(sessionId, null, requestId);
     return failure("Kunde inte ansluta till OpenAI. Försök igen.", 502);
   }
 }
