@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:voice": "node --env-file-if-exists=.env.local voice-worker/dev.mjs",
+    "voice:worker": "node --env-file-if-exists=.env.local voice-worker/server.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"

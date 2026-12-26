@@ -5,6 +5,7 @@ import { cost, duration, UsageNote } from "@/components/admin/CostSummary";
 import { AdminHeader, EmptyRow, LinkPill, Panel } from "@/components/admin/ui";
 import { firstParam, pickParam } from "@/lib/admin/params";
 import { sekPerUsd } from "@/lib/costs/pricing";
+import { voiceLimits } from "@/lib/voice/interview";
 import { getAdminCosts, type CostGroup, type CostPeriod, type CostRow, type CostTotals } from "@/lib/db/costs";
 
 export const metadata: Metadata = { title: "AI-kostnader" };
@@ -26,6 +27,7 @@ interface PageProps {
 
 export default async function AdminCostsPage({ searchParams }: PageProps) {
   const sp = await searchParams;
+  const limits = voiceLimits();
   const group = pickParam<CostGroup>(firstParam(sp.group), Object.keys(groups)) ?? "session";
   const period = pickParam<CostPeriod>(firstParam(sp.period), Object.keys(periods)) ?? "month";
   const search = firstParam(sp.q)?.trim().slice(0, 100) ?? "";
@@ -65,6 +67,15 @@ export default async function AdminCostsPage({ searchParams }: PageProps) {
         <div className="space-y-5">
           <CostOverview totals={report.totals} />
           {period === "month" && !search && <MonthlyBudget totals={report.totals} />}
+          {period === "month" && !search && (
+            <p className="text-[13px] leading-relaxed text-slate-600">
+              {limits ? <>
+                <strong>Röstsamtal</strong> · {cost(report.totals.voice_sek)} kr registrerat av {cost(limits.budget)} kr.
+                Varje student har högst {limits.minutes} minuter per månad. Nya samtal begränsas även av
+                reserverad tid för pågående eller obekräftade samtal.
+              </> : "Ogiltig inställning för röstgränser. Nya röstsamtal är spärrade."}
+            </p>
+          )}
           <UsageNote provisional={report.totals.provisional} missing={report.totals.missing} />
           <Panel>
             <div className="flex flex-wrap items-center justify-between gap-3 p-4">
@@ -131,7 +142,7 @@ function MonthlyBudget({ totals }: { totals: CostTotals }) {
         <div className={`h-full ${used >= 1 ? "bg-red-600" : used >= 0.8 ? "bg-amber-500" : "bg-teal-600"}`}
           style={{ width: Math.min(100, used * 100) + "%" }} />
       </div>
-      <p className="mt-2 text-xs text-slate-600">Uppföljning av registrerade kostnader. Anrop stoppas inte när budgeten är förbrukad.</p>
+      <p className="mt-2 text-xs text-slate-600">Den totala AI-budgeten är vägledande. Röstsamtal har en separat gräns.</p>
     </Panel>
   );
 }

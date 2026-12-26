@@ -2,6 +2,7 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 interface VoiceCall {
+  callId?: string;
   userId: string;
   sessionId: string;
   liveSessionId: string;

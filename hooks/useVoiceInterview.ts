@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MessageRow } from "@/lib/db/dashboard";
 import { detectRealPatientData } from "@/lib/safety/real-patient-detection";
-import { BrowserVoiceCall } from "@/lib/voice/browser-call";
+import { BrowserVoiceCall, type VoiceTiming } from "@/lib/voice/browser-call";
 import type { VoiceTurn } from "@/lib/voice/transcript";
 
 type Status = "idle" | "connecting" | "active" | "stopping" | "review" | "saving" | "unsaved";
@@ -13,6 +13,7 @@ export function useVoiceInterview(sessionId: string, onSaved: (messages: Message
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
+  const [timing, setTiming] = useState<VoiceTiming>();
   const [turns, setTurns] = useState<VoiceTurn[]>([]);
   const [omitted, setOmitted] = useState<string[]>([]);
   const call = useRef<BrowserVoiceCall | null>(null);
@@ -54,6 +55,7 @@ export function useVoiceInterview(sessionId: string, onSaved: (messages: Message
       if (mounted.current) {
         setTurns(review?.turns ?? []);
         setMuted(false);
+        setTiming(undefined);
         setStatus(review ? "review" : "idle");
       }
       return !review;
@@ -69,8 +71,16 @@ export function useVoiceInterview(sessionId: string, onSaved: (messages: Message
     setMuted(false);
     setStatus("connecting");
     const current = new BrowserVoiceCall(url,
-      () => { if (mounted.current && call.current === current) setTurns(current.turns()); },
-      () => { if (mounted.current && call.current === current) setStatus("active"); },
+      () => {
+        if (!mounted.current || call.current !== current) return;
+        setTurns(current.turns());
+        setTiming(current.timing);
+      },
+      () => {
+        if (!mounted.current || call.current !== current) return;
+        setTiming(current.timing);
+        setStatus("active");
+      },
       (message?: string) => {
         if (call.current !== current || !mounted.current) return;
         if (message) setError(message);
@@ -185,5 +195,5 @@ export function useVoiceInterview(sessionId: string, onSaved: (messages: Message
     };
   }, [enabled, storageKey, capture, remember]);
 
-  return { status, error, turns, omitted, muted, start, stop, toggleMute, toggleTurn, retrySave, discardDraft };
+  return { status, error, turns, omitted, muted, timing, start, stop, toggleMute, toggleTurn, retrySave, discardDraft };
 }

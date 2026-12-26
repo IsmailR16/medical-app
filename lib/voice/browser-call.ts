@@ -1,6 +1,10 @@
 import { groupVoiceTurns, type VoiceFragment } from "./transcript";
 
-const CALL_DURATION = 10 * 60_000;
+export interface VoiceTiming {
+  deadline: number;
+  idleDeadline: number;
+  remainingSeconds?: number;
+}
 
 function waitForIce(pc: RTCPeerConnection, signal: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -22,6 +26,7 @@ function waitForIce(pc: RTCPeerConnection, signal: AbortSignal): Promise<void> {
 // One instance owns one microphone, peer connection and billable Live call.
 export class BrowserVoiceCall {
   token = "";
+  timing?: VoiceTiming;
   private readonly abort = new AbortController();
   private readonly audio = new Audio();
   private readonly fragments: VoiceFragment[] = [];
@@ -32,8 +37,9 @@ export class BrowserVoiceCall {
   private timer?: number;
   private playbackLimit?: number;
   private closeTask?: Promise<void>;
+  private serverCloseTask?: Promise<void>;
   private confirmed = false;
-  private lastCheckpoint = 0;
+  private idleMs = 90_000;
   private readonly closed: Promise<void>;
   private confirmClose!: () => void;
 
@@ -92,31 +98,49 @@ export class BrowserVoiceCall {
     // token and can explicitly close the provider session if it was created.
     const res = await fetch(this.url, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sdp: pc.localDescription?.sdp }), signal: AbortSignal.timeout(30_000),
+      body: JSON.stringify({ sdp: pc.localDescription?.sdp }), signal: AbortSignal.timeout(40_000),
     });
     const data = await res.json().catch(() => null);
     if (!res.ok || !data?.voiceToken || !data?.sdp) throw new Error(data?.error ?? "Kunde inte starta röstsamtalet.");
     this.token = data.voiceToken;
     if (this.abort.signal.aborted) { await this.endOnServer(); return; }
-    this.timer = window.setTimeout(() => this.onEnd("Patienten kunde inte ansluta. Försök igen."), 20_000);
+    // Display the server's allocation. Use its clock if available so a student's
+    // device clock cannot make a short remaining allowance expire early.
+    const now = Date.now();
+    const responseTime = Date.parse(res.headers.get("date") ?? "");
+    const serverNow = Number.isFinite(responseTime) ? responseTime : now;
+    const grantedMs = Number.isFinite(data.maxSeconds) ? Math.min(600, data.maxSeconds) * 1000 : 600_000;
+    const leftMs = Number.isFinite(data.deadline) ? Math.min(grantedMs, data.deadline - serverNow) : grantedMs;
+    this.idleMs = Number.isFinite(data.idleSeconds) ? data.idleSeconds * 1000 : 90_000;
+    this.timing = {
+      deadline: now + leftMs, idleDeadline: now + this.idleMs,
+      remainingSeconds: Number.isFinite(data.remainingSeconds) ? data.remainingSeconds : undefined,
+    };
+    if (leftMs <= 0) throw new Error("Samtalstiden är slut.");
+    this.timer = window.setTimeout(() => this.onEnd(leftMs <= 20_000
+      ? "Samtalstiden är slut." : "Patienten kunde inte ansluta. Försök igen."), Math.min(20_000, leftMs));
     await pc.setRemoteDescription({ type: "answer", sdp: data.sdp });
+  }
+
+  private endedMessage() {
+    const now = Date.now() + 2000; // Allow for transport delay and clock rounding.
+    if (this.timing && this.timing.deadline <= now) return "Samtalstiden är slut.";
+    if (this.timing && this.timing.idleDeadline <= now) return "Samtalet avslutades eftersom vi inte hörde dig.";
+    return "Röstsamtalet har avslutats. Du kan fortsätta intervjun i text.";
   }
 
   private event(raw: string) {
     let e;
     try { e = JSON.parse(raw); } catch { return; }
-    if (e.type === "session.usage.updated" || e.type === "session.closed") {
-      this.checkpoint(e.usage?.seconds, e.type === "session.closed");
-    }
     if (e.type === "session.closed") {
       this.confirmed = true;
       this.confirmClose();
-      if (!this.abort.signal.aborted) this.onEnd();
+      if (!this.abort.signal.aborted) this.onEnd(this.endedMessage());
       return;
     }
-    if (e.type === "session.started" && !this.abort.signal.aborted) {
+    if (e.type === "session.started" && this.timing && !this.abort.signal.aborted) {
       window.clearTimeout(this.timer);
-      this.timer = window.setTimeout(() => this.onEnd("Pilotens samtalstid på tio minuter är slut."), CALL_DURATION);
+      this.timer = window.setTimeout(() => this.onEnd("Samtalstiden är slut."), Math.max(0, this.timing.deadline - Date.now()));
       this.onReady();
       return;
     }
@@ -129,28 +153,21 @@ export class BrowserVoiceCall {
     if (!role || typeof e.delta !== "string" || !Number.isFinite(e.start_ms) || !Number.isFinite(e.end_ms)) return;
     if (e.event_id && this.seen.has(e.event_id)) return;
     if (e.event_id) this.seen.add(e.event_id);
+    if (role === "user" && e.delta.trim() && this.timing) {
+      this.timing = { ...this.timing, idleDeadline: Date.now() + this.idleMs };
+    }
     this.fragments.push({ role, text: e.delta, start: Math.max(0, Math.round(e.start_ms)), end: e.end_ms });
     if (!this.abort.signal.aborted) this.onCaptions();
   }
 
-  private checkpoint(seconds: unknown, final: boolean) {
-    if (!this.token || typeof seconds !== "number" || !Number.isSafeInteger(seconds) ||
-      seconds <= this.lastCheckpoint || (!final && seconds - this.lastCheckpoint < 30)) return;
-    this.lastCheckpoint = seconds;
-    // Keep progress best-effort and separate from the audio and review paths.
-    void fetch(this.url + "/usage", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ voiceToken: this.token, seconds }), keepalive: true,
-      signal: AbortSignal.timeout(6000),
-    }).catch(() => {});
-  }
-
-  private async endOnServer() {
-    const response = await fetch(this.url + "/end", {
+  private endOnServer() {
+    this.serverCloseTask ??= fetch(this.url + "/end", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ voiceToken: this.token }), keepalive: true, signal: AbortSignal.timeout(12_000),
+    }).then((response) => {
+      if (!response.ok) throw new Error("Rösttjänsten kunde inte bekräfta att samtalet avslutats.");
     });
-    if (!response.ok) throw new Error("Rösttjänsten kunde inte bekräfta att samtalet avslutats.");
+    return this.serverCloseTask;
   }
 
   close() {
@@ -159,7 +176,8 @@ export class BrowserVoiceCall {
   }
 
   abandon() {
-    // finish() starts the keepalive request before its first await.
+    // A navigating page may be frozen before the data channel confirms closure.
+    if (this.token && !this.confirmed) void this.endOnServer().catch(() => {});
     void this.close().catch(() => {});
   }
 
@@ -170,17 +188,14 @@ export class BrowserVoiceCall {
     this.audio.pause();
     this.media?.getTracks().forEach((track) => track.stop());
     try {
-      if (!this.confirmed && this.token) {
+      if (!this.confirmed && this.channel?.readyState === "open") {
         try {
-          await this.endOnServer();
-        } catch (error) {
-          if (this.confirmed) return;
-          if (this.channel?.readyState !== "open") throw error;
+          // The server's existing sideband receives the same session.closed.
           this.channel.send(JSON.stringify({ type: "session.close" }));
           await Promise.race([this.closed, new Promise((resolve) => window.setTimeout(resolve, 2200))]);
-          if (!this.confirmed) throw error;
-        }
+        } catch { /* The channel can disappear after the readiness check. */ }
       }
+      if (!this.confirmed && this.token) await this.endOnServer();
     } finally {
       this.channel?.close();
       this.peer?.close();

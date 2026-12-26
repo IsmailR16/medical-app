@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { Send } from "lucide-react";
 import { ChatBubble } from "@/components/dashboard/ChatBubble";
-import { VoiceInterviewControls, type VoiceInterview } from "./VoiceInterviewControls";
+import { VoiceCallTime, VoiceInterviewControls, type VoiceInterview } from "./VoiceInterviewControls";
 import type { MessageRow } from "@/lib/db/dashboard";
 
 interface ChatComposerProps {
@@ -148,6 +148,7 @@ export function ChatComposer({
         {voice && <VoiceInterviewControls voice={voice} disabled={sending} />}
       </div>
       {voice?.error && <p role="alert" className="px-6 py-2 bg-amber-50 text-sm text-amber-900">{voice.error}</p>}
+      {voice?.status === "active" && voice.timing && <VoiceCallTime timing={voice.timing} muted={voice.muted} />}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Messages */}
         <div ref={scrollRef} className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden p-6">

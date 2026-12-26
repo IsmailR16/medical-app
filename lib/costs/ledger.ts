@@ -65,43 +65,10 @@ export async function recordChatUsage(
   });
 }
 
-// A successful allocation incurs the WebRTC minimum even without a transcript.
-// Failures without an allocation have unknown cost, not a measured zero.
-export function recordVoiceStart(sessionId: string, liveId: string | null, requestId: string | null) {
+// Successful allocations are logged atomically by bind_voice_call.
+export function recordVoiceFailure(sessionId: string, requestId: string | null) {
   return insert(sessionId, "voice", {
-    event_key: liveId ? "live:" + liveId : "failed:" + (requestId || randomUUID()),
-    provider_request_id: requestId, model: LIVE_MODEL, ...LIVE_RATES,
-    status: liveId ? "provisional" : "missing",
+    event_key: "failed:" + (requestId || randomUUID()),
+    provider_request_id: requestId, model: LIVE_MODEL, ...LIVE_RATES, status: "missing",
   });
-}
-
-type Call = { sessionId: string; liveSessionId: string; startedAt: number };
-
-// The browser relays cumulative seconds to limit lost usage on abrupt disconnects.
-// It can only advance an existing provisional row. Only the provider can finalize.
-export async function recordVoiceProgress(call: Call, seconds: unknown) {
-  const elapsed = Math.ceil((Date.now() - call.startedAt) / 1000);
-  if (!count(seconds) || seconds > elapsed + 15 || seconds > 630 || elapsed > 660) return false;
-  await write("voice_progress", (db) => db.from("ai_usage_logs")
-    .update({ active_seconds: seconds })
-    .eq("event_key", "live:" + call.liveSessionId).eq("session_id", call.sessionId)
-    .eq("status", "provisional").lt("active_seconds", seconds)
-    .abortSignal(AbortSignal.timeout(2500)));
-  return true;
-}
-
-/** Only call with the session.closed event from the authenticated sideband. */
-export async function recordVoiceFinal(call: Call, usage: unknown) {
-  if (typeof usage !== "object" || !usage) return;
-  const { seconds, active_seconds, paused_seconds } = usage as Record<string, unknown>;
-  if (!count(seconds)) return;
-  // GPT-Live can provide only seconds. This application defaults to active audio.
-  const paused = paused_seconds ?? (count(active_seconds) ? seconds - active_seconds : 0);
-  if (!count(paused)) return;
-  const active = active_seconds ?? seconds - paused;
-  if (!count(active) || active + paused !== seconds) return;
-  await write("voice_final", (db) => db.from("ai_usage_logs")
-    .update({ active_seconds: active, standby_seconds: paused, status: "measured" })
-    .eq("event_key", "live:" + call.liveSessionId).eq("session_id", call.sessionId)
-    .eq("status", "provisional").abortSignal(AbortSignal.timeout(2500)));
 }

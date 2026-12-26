@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { AudioLines, LoaderCircle, Mic, MicOff, PhoneOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,12 +8,48 @@ import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
 import type { useVoiceInterview } from "@/hooks/useVoiceInterview";
+import type { VoiceTiming } from "@/lib/voice/browser-call";
 
 export type VoiceInterview = ReturnType<typeof useVoiceInterview>;
 
 interface Props {
   voice: VoiceInterview;
   disabled: boolean;
+}
+
+function clock(seconds: number) {
+  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+}
+
+// Keep the clock local to this strip so ticking does not redraw the interview.
+export function VoiceCallTime({ timing, muted }: { timing: VoiceTiming; muted: boolean }) {
+  const t = useTranslations("dashboard.voiceInterview");
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const left = Math.max(0, Math.ceil((timing.deadline - now) / 1000));
+  const idleLeft = Math.max(0, Math.ceil((timing.idleDeadline - now) / 1000));
+  const warn = idleLeft <= 30 && idleLeft < left;
+  return (
+    <div className="shrink-0 border-b border-[#1d3557]/[0.06] bg-[#F9FAFB] text-xs text-[#435467]">
+      <div className="flex flex-wrap items-center justify-between gap-1 px-6 py-2 tabular-nums">
+        <span role="timer" className={left <= 30 ? "font-semibold text-amber-900" : "font-semibold text-[#1d3557]"}>
+          {t("timeLeft", { time: clock(left) })}
+        </span>
+        {timing.remainingSeconds !== undefined && (
+          <span>{t("monthlyAtStart", { time: clock(timing.remainingSeconds) })}</span>
+        )}
+      </div>
+      {warn && (
+        <div className="flex flex-wrap items-center gap-2 bg-amber-50 px-6 py-2 text-amber-900">
+          <span role="status">{t(muted ? "idleMuted" : "idleWarning")}</span>
+          <span role="timer" className="font-semibold tabular-nums">{clock(idleLeft)}</span>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function VoiceInterviewControls({ voice, disabled }: Props) {
