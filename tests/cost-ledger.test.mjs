@@ -76,10 +76,46 @@ test("token counts, rates and request IDs are saved without model content or stu
   assert.match(headers.get("prefer"), /resolution=ignore-duplicates/);
   assert.deepEqual(body, {
     session_id: "session", operation: "interview", model: "gpt-4.1-mini", status: "measured",
-    pricing_version: "2026-12-24", sek_per_usd: 9.51, event_key: "chat:completion",
+    pricing_version: "2026-12-28", sek_per_usd: 9.51, event_key: "chat:completion",
     provider_request_id: "req1", input_per_million: 0.4, cached_per_million: 0.1,
     output_per_million: 1.6, input_tokens: 1000, cached_tokens: 400, output_tokens: 100,
   });
+});
+
+test("Luna prices ordinary input, cache reads and writes exactly once in the existing SQL ledger", async () => {
+  await recordChatUsage(call, "interview", "gpt-6-luna", {
+    id: "luna", usage: { prompt_tokens: 12000, completion_tokens: 100,
+      prompt_tokens_details: { cached_tokens: 4000, cache_write_tokens: 7000 } },
+  });
+  const row = writes[0].body;
+  assert.equal(row.status, "measured");
+  assert.equal(row.model, "gpt-6-luna");
+  assert.equal(row.input_tokens, 12000);
+  assert.equal(row.cached_tokens, 4000);
+  // Same expression as ai_usage_logs.cost_usd. 1000 ordinary, 7000 writes, 4000 reads.
+  const usd = ((row.input_tokens - row.cached_tokens) * row.input_per_million +
+    row.cached_tokens * row.cached_per_million + row.output_tokens * row.output_per_million) / 1e6;
+  assert.equal(usd.toFixed(12), ((1000 * 0.1 + 7000 * 0.125 + 4000 * 0.01 + 100 * 0.5) / 1e6).toFixed(12));
+});
+
+test("Luna uses the full prompt size to select the long-context tier and handles all cache hits", async () => {
+  for (const n of [272000, 272001]) {
+    await recordChatUsage(call, "interview", "gpt-6-luna", {
+      id: "luna-" + n, usage: { prompt_tokens: n, completion_tokens: 10, prompt_tokens_details: { cached_tokens: n } },
+    });
+  }
+  assert.deepEqual(writes.map(({ body }) =>
+    [body.status, body.input_per_million, body.cached_per_million, body.output_per_million]),
+  [["measured", 0.1, 0.01, 0.5], ["measured", 0.2, 0.02, 0.75]]);
+});
+
+test("inconsistent Luna cache counts are flagged instead of producing an incorrect price", async () => {
+  await recordChatUsage(call, "interview", "gpt-6-luna", {
+    id: "inconsistent", usage: { prompt_tokens: 10, completion_tokens: 1,
+      prompt_tokens_details: { cached_tokens: 7, cache_write_tokens: 4 } },
+  });
+  assert.equal(writes[0].body.status, "missing");
+  assert.equal(writes[0].body.input_tokens, undefined);
 });
 
 test("a transient DB error retries the identical event, failed requests carry no invented usage", async () => {

@@ -1,6 +1,7 @@
 import "server-only";
 import OpenAI from "openai";
 import { recordChatUsage, type CostContext } from "@/lib/costs/ledger";
+import type { ChatModel } from "@/lib/costs/pricing";
 import { buildPatientSystemPrompt } from "./patient-prompt";
 
 const openai = new OpenAI({
@@ -12,7 +13,7 @@ async function meteredChat(
   cost: CostContext,
   operation: "interview" | "grading_area" | "grading_meta",
   body: OpenAI.Chat.Completions.ChatCompletionCreateParamsNonStreaming & {
-    model: "gpt-4.1-mini" | "gpt-5.4-mini";
+    model: ChatModel;
   }
 ) {
   const timeout = operation === "interview" ? 30_000 : 60_000;
@@ -193,6 +194,20 @@ export interface ConversationMessage {
 /*  Generate patient response                                          */
 /* ------------------------------------------------------------------ */
 
+function interviewSettings() {
+  const model = process.env.OPENAI_INTERVIEW_MODEL?.trim() || "gpt-6-luna";
+  switch (model) {
+    case "gpt-6-luna":
+    case "gpt-5.4-mini":
+      return { model, max_completion_tokens: 500, reasoning_effort: "none" } as const;
+    case "gpt-4.1-mini":
+      // Temporary comparison option while the legacy model is available.
+      return { model, max_tokens: 500, temperature: 0.6 } as const;
+    default:
+      throw new Error("Unsupported OPENAI_INTERVIEW_MODEL");
+  }
+}
+
 export async function generatePatientResponse(
   caseContext: CaseContext,
   conversationHistory: ConversationMessage[],
@@ -209,16 +224,16 @@ export async function generatePatientResponse(
   ];
 
   const completion = await meteredChat(cost, "interview", {
-    model: "gpt-4.1-mini",
+    ...interviewSettings(),
     messages,
-    max_tokens: 500,
-    temperature: 0.6,
+    store: false,
   });
 
-  return (
-    completion.choices[0]?.message?.content?.trim() ??
-    "Jag förstår inte riktigt. Kan du fråga igen?"
-  );
+  const reply = completion.choices[0];
+  if (reply?.finish_reason === "length" || !reply?.message?.content?.trim()) {
+    return "Jag förstår inte riktigt. Kan du fråga igen?";
+  }
+  return reply.message.content.trim();
 }
 
 /* ------------------------------------------------------------------ */

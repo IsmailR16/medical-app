@@ -21,6 +21,22 @@ Diagnostika enables medical students to practice clinical reasoning through inte
 - **Automated Evaluation.** Scoring across history-taking, clinical reasoning, and diagnostic accuracy.
 - **Subscription Plans.** Free tier with limited cases; Pro tier for unlimited access.
 
+## Written patient interviews
+
+The server uses `gpt-6-luna` by default for written patient replies with reasoning disabled. The app uses the existing `OPENAI_API_KEY`. No new setting or database migration is required. Grading still uses `gpt-5.4-mini` and voice uses `gpt-live-1.1`.
+
+To try a different text model, set `OPENAI_INTERVIEW_MODEL` on the server and redeploy. Supported values are `gpt-6-luna`, `gpt-5.4-mini` and, for temporary comparison, `gpt-4.1-mini` until its [scheduled shutdown on January 14, 2027](https://developers.openai.com/api/docs/deprecations). Remove the override to restore Luna. Unknown model names are rejected before a request is sent.
+
+Use Node 24 to review six fictional Swedish interview questions. The preview makes no API calls. The two live commands incur OpenAI charges and print the model replies, latency and estimated price locally without reading or writing Supabase.
+
+```sh
+node tests/eval-patient.mjs
+node --env-file=.env.local tests/eval-patient.mjs --live
+node --env-file=.env.local tests/eval-patient.mjs --live --compare
+```
+
+Compare each answer with its Swedish review criterion. The last command also runs GPT-4.1 mini on identical histories while it remains available.
+
 ## Test a Swedish voice interview
 
 Use Node 24, the existing Clerk, Supabase and OpenAI configuration, and a development database with migrations [012](supabase/migrations/012_ai_usage_logs.sql) and [013](supabase/migrations/013_voice_control.sql). Run `npm run dev:voice` to launch Next.js and the local worker together with a temporary secret. Use a separate development database when a hosted worker is already running. Sign in on localhost, open an active case, choose **Prata med patienten**, select **Starta röstsamtal** and allow microphone access. Use headphones and discuss only fictional information.
@@ -68,6 +84,8 @@ Allowed roles are `patient`, `mother`, `father` and `caregiver`. The optional vo
 Run `node --experimental-transform-types --test tests/voice.test.mjs` with Node 23.9 or 24 for offline checks. Before expanding the pilot, check adult voices and a parent speaking for a child. Repeat a question, suggest an incorrect symptom, ask to switch languages, ask an unrelated trivia question and interrupt a reply. Compare the answers with the case and listen for changes in negation, dose or timing. Record response delay and any role or language errors without storing audio.
 
 ## Track AI costs
+
+Luna estimates use [standard pricing](https://developers.openai.com/api/docs/models/gpt-6-luna) and switch tiers above 272,000 prompt tokens, including cache hits. The ledger records cache reads separately and includes the default cache-write surcharge in the effective rate for the remaining input. It does not store a separate write count. Existing rows keep their historical prices.
 
 Set `ADMIN_USER_IDS` to the authorized Clerk user IDs. Open **AI-kostnader** at `/admin/costs` for text, voice and grading costs by session, case or student. Select a session and expand **AI-kostnad för hela sessionen** for the lifetime breakdown. Dates use UTC. `AI_MONTHLY_BUDGET_SEK` adds an optional overall spending indicator. The separate `VOICE_MONTHLY_BUDGET_SEK` controls new voice calls only.
 
